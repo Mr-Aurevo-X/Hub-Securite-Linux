@@ -15,7 +15,7 @@ pkexec simulé. L'app a été lancée avec une config jetable (`XDG_CONFIG_HOME`
 | `make dist` | OK, mais tarball nommé `Gest_Linux_Pro-1.3.5.tar.gz` (voir §6) |
 | `packaging/build-flatpak.sh` (runtime 49, manifest d'origine) | OK, bundle 372 Ko, metainfo + .desktop validés |
 | `flatpak-builder`, manifest corrigé avec runtime 49 (test des permissions) | OK : psutil compilé hors ligne, métadonnées réduites à ipc, network, x11/wayland, dri, host, `org.freedesktop.Flatpak` |
-| `packaging/build-flatpak.sh` (runtime 51) | **pas encore fait** : SDK 51 en cours de téléchargement (très lent) ; le manifest reste en 49 sur cette branche |
+| `packaging/build-flatpak.sh` (runtime 51) | **pas fait** : `flatpak install --user flathub org.gnome.Platform//51 org.gnome.Sdk//51` s'est terminé sans installer Platform ni Sdk 51 (seuls les `.Locale` 51 sont arrivés) ; le manifest reste en 49 sur cette branche |
 | `install.sh --skip-deps` **sans rsync** (PATH sans rsync) | échouait en pratique : `ui_kit/` non copié → corrigé, app importable |
 | `shellcheck -S warning` | 1 faux positif (`LANCER.sh` SC2163, `export "${_line}"` voulu) |
 | `gitleaks git` (27 commits) | aucun secret |
@@ -174,4 +174,4 @@ refusé sur Flathub) → archive PyPI 7.2.2 épinglée par sha256, build hors li
     `flatpak run` depuis le raccourci du Bureau : l'app démarre avec les permissions réduites.
     Restent à valider à la main : notifications via le portail et lecteur d'écran (bus
     d'accessibilité), maintenant que les sockets de bus complets sont retirés.
-13. **Passer le runtime à GNOME 51** (49 est en fin de vie) : changer `runtime-version` dans le manifest, builder avec `packaging/build-flatpak.sh`, refaire le test dans le sandbox. Le SDK 51 était encore en téléchargement à la fin de cet audit.
+13. **Passer le runtime à GNOME 51** (49 est en fin de vie) : changer `runtime-version` dans le manifest, builder avec `packaging/build-flatpak.sh`, refaire le test dans le sandbox. L'installation du runtime et du SDK 51 a échoué pendant cet audit (seuls les `.Locale` 51 sont installés).
