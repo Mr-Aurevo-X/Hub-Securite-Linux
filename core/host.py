@@ -44,6 +44,21 @@ def is_flatpak() -> bool:
     return Path("/.flatpak-info").exists() or bool(os.environ.get("FLATPAK_ID"))
 
 
+_HOST_ETC = Path("/run/host/etc")
+
+
+def etc_path(relative: str) -> Path:
+    """Host ``/etc/<relative>``: inside Flatpak, ``/etc`` is the runtime's own.
+
+    With ``--filesystem=host`` the real host ``/etc`` is mounted read-only at
+    ``/run/host/etc``; reading ``/etc`` there would audit the GNOME runtime.
+    """
+    rel = str(relative).lstrip("/").removeprefix("etc/")
+    if is_flatpak() and _HOST_ETC.is_dir():
+        return _HOST_ETC / rel
+    return Path("/etc") / rel
+
+
 def _is_sandbox_path(path: str) -> bool:
     return path == "/app" or path.startswith("/app/")
 

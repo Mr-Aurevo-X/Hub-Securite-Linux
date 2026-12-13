@@ -175,12 +175,12 @@ def _read_text(path: Path) -> str:
 
 def collect_source_urls() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    mirrorlist = Path("/etc/pacman.d/mirrorlist")
+    mirrorlist = host.etc_path("pacman.d/mirrorlist")
     if mirrorlist.is_file():
         for url in parse_pacman_mirrorlist(_read_text(mirrorlist)):
             rows.append({"kind": "pacman", "path": str(mirrorlist), "url": url})
-    apt_files = [Path("/etc/apt/sources.list")]
-    sources_d = Path("/etc/apt/sources.list.d")
+    apt_files = [host.etc_path("apt/sources.list")]
+    sources_d = host.etc_path("apt/sources.list.d")
     if sources_d.is_dir():
         apt_files.extend(sorted(p for p in sources_d.iterdir() if p.suffix in {".list", ".sources"}))
     for path in apt_files:
@@ -188,12 +188,12 @@ def collect_source_urls() -> list[dict[str, Any]]:
             continue
         for url in parse_apt_sources(_read_text(path)):
             rows.append({"kind": "apt", "path": str(path), "url": url})
-    yum_d = Path("/etc/yum.repos.d")
+    yum_d = host.etc_path("yum.repos.d")
     if yum_d.is_dir():
         for path in sorted(p for p in yum_d.iterdir() if p.suffix == ".repo"):
             for url in parse_rpm_repo(_read_text(path)):
                 rows.append({"kind": "dnf", "path": str(path), "url": url})
-    zypp_d = Path("/etc/zypp/repos.d")
+    zypp_d = host.etc_path("zypp/repos.d")
     if zypp_d.is_dir():
         for path in sorted(p for p in zypp_d.iterdir() if p.suffix == ".repo"):
             for url in parse_rpm_repo(_read_text(path)):

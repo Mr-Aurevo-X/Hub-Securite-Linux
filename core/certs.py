@@ -21,7 +21,7 @@ _MAX_FILES = 400
 def default_roots() -> list[Path]:
     return [
         Path.home() / ".local" / "share" / "ca-certificates",
-        Path("/etc/ssl/certs"),
+        host.etc_path("ssl/certs"),
         Path("/usr/share/ca-certificates"),
     ]
 
