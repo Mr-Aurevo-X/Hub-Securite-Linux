@@ -43,7 +43,7 @@ def nav_groups() -> tuple[NavGroup, ...]:
                 NavPage("certs", "application-certificate-symbolic"),
                 NavPage("reporadar", "folder-remote-symbolic"),
                 NavPage("secrets", "folder-documents-symbolic"),
-                NavPage("permissions", "folder-lock-symbolic"),
+                NavPage("permissions", "channel-secure-symbolic"),
             ),
         ),
     )

@@ -89,3 +89,9 @@ def test_main_window_logs_when_mapped() -> None:
     text = (_ROOT / "ui" / "main_window.py").read_text(encoding="utf-8")
     assert 'connect("map"' in text
     assert "fenêtre ouverte" in text
+
+
+def test_main_falls_back_to_adwaita_icons_in_flatpak() -> None:
+    text = (_ROOT / "main.py").read_text(encoding="utf-8")
+    assert "_ensure_icon_theme()" in text
+    assert 'gtk_icon_theme_name = "Adwaita"' in text

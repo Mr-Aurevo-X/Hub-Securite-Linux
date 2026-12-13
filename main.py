@@ -24,7 +24,7 @@ for _key, _value in _applied.items():
     print(f"{_key}={_value}", flush=True)
 _HOLD_UNTIL_MAP = host_needs_map_hold()
 
-from core.host import install_flatpak_host_bridge
+from core.host import install_flatpak_host_bridge, is_flatpak
 
 install_flatpak_host_bridge()
 
@@ -62,6 +62,29 @@ def _append_launch_log(message: str) -> None:
             fh.write(message.rstrip() + "\n")
     except OSError:
         pass
+
+
+# Icons the UI relies on; if the host theme seen from the sandbox lacks them, use Adwaita.
+_PROBE_ICONS = ("security-high-symbolic", "application-certificate-symbolic")
+
+
+def _ensure_icon_theme() -> None:
+    """Flatpak: the host's icon theme (e.g. Breeze) is visible but incomplete in the sandbox.
+
+    GTK then draws "image-missing". Switch to the runtime's Adwaita theme in that case.
+    """
+    if not is_flatpak():
+        return
+    from gi.repository import Gdk, Gtk
+
+    display = Gdk.Display.get_default()
+    settings = Gtk.Settings.get_default()
+    if display is None or settings is None:
+        return
+    theme = Gtk.IconTheme.get_for_display(display)
+    if all(theme.has_icon(name) for name in _PROBE_ICONS):
+        return
+    settings.props.gtk_icon_theme_name = "Adwaita"
 
 
 class HubSecuriteApp(Adw.Application):
@@ -104,6 +127,7 @@ class HubSecuriteApp(Adw.Application):
         from ui_kit.theme import apply_theme
 
         apply_theme(config_app_id="hub-securite")
+        _ensure_icon_theme()
 
         run_first_launch_migration()
         cfg = app_settings.load_settings()
