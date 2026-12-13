@@ -154,10 +154,22 @@ def _listening_check() -> tuple[Check, int]:
     return {"id": "listening", "label": i18n.t("audit_listening_ok", count=count), "severity": "info"}, 0
 
 
+def _host_path_exists(path: str) -> bool:
+    """``/sys`` is only partly visible inside Flatpak: ask the host there."""
+    if Path(path).exists():
+        return True
+    if not host.is_flatpak():
+        return False
+    try:
+        return host.run(["test", "-e", path], check=False, capture_output=True, timeout=5).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def _mac_check() -> tuple[Check, int]:
-    if Path("/sys/module/apparmor").exists() or Path("/sys/kernel/security/apparmor").exists():
+    if _host_path_exists("/sys/module/apparmor") or _host_path_exists("/sys/kernel/security/apparmor"):
         return {"id": "mac", "label": i18n.t("audit_mac_apparmor"), "severity": "ok"}, 0
-    if Path("/sys/fs/selinux").exists() or Path("/etc/selinux/config").exists():
+    if _host_path_exists("/sys/fs/selinux") or host.etc_path("selinux/config").exists():
         return {"id": "mac", "label": i18n.t("audit_mac_selinux"), "severity": "ok"}, 0
     return {"id": "mac", "label": i18n.t("audit_mac_none"), "severity": "info"}, 0
 
@@ -166,7 +178,7 @@ def _users_check() -> tuple[Check, int]:
     extra_root = 0
     login_users = 0
     try:
-        text = Path("/etc/passwd").read_text(encoding="utf-8", errors="replace")
+        text = host.etc_path("passwd").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return {"id": "users", "label": i18n.t("audit_users_unknown"), "severity": "info"}, 0
     for line in text.splitlines():
@@ -538,7 +550,7 @@ def filter_checks(
 
 
 def _sshd_config_check() -> tuple[Check, int]:
-    path = Path("/etc/ssh/sshd_config")
+    path = host.etc_path("ssh/sshd_config")
     if not path.is_file():
         return {"id": "sshd_config", "label": i18n.t("audit_sshd_cfg_missing"), "severity": "info"}, 0
     try:

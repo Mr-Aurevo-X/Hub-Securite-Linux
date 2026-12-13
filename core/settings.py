@@ -19,7 +19,7 @@ DEFAULTS: dict[str, Any] = {
     "language": "fr",
     "language_chosen": False,
     "alerts_enabled": True,
-    "auto_update_on_startup": True,
+    "auto_update_on_startup": False,
     "thresholds": {
         "cpu_percent": 90.0,
         "ram_percent": 90.0,

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Hub Sécurité - empaquetage
 APP_NAME := Gest_Linux_Pro
 VERSION  := $(shell tr -d '[:space:]' < VERSION 2>/dev/null || echo 1.0.0)
@@ -31,7 +32,7 @@ dist:
 		--exclude='dist' \
 		--exclude='.pytest_cache' \
 		--transform 's,^\./,$(APP_NAME)-$(VERSION)/,' \
-		./VERSION ./LICENSE ./COPYRIGHT ./LEGAL.md ./README.md ./requirements.txt ./main.py \
+		./VERSION ./LICENSE ./LICENSE.fr.md ./NOTICE ./COPYRIGHT ./LEGAL.md ./TERMS.md ./PRIVACY.md ./SECURITY.md ./TRADEMARK.md ./THIRD_PARTY_NOTICES.md ./README.md ./requirements.txt ./main.py \
 		./install.sh ./uninstall.sh ./LANCER.sh ./INSTALLER-RACCOURCI.sh ./INSTALLER-RACCOURCI-FLATPAK.sh \
 		./Hub-Securite.desktop ./Makefile ./MANIFEST \
 		./core ./ui ./ui_kit ./packaging ./docs

@@ -49,8 +49,20 @@ TEXT_EXT = frozenset(
         ".h",
         ".cpp",
         ".go",
+        ".pem",
+        ".key",
+        ".env",
+        ".conf",
+        ".properties",
     }
 )
+
+# Hidden files still worth a secret scan (hidden directories stay skipped).
+SECRET_DOTFILES = (".env", ".netrc", ".npmrc", ".pypirc", ".git-credentials")
+
+
+def is_secret_dotfile(name: str) -> bool:
+    return name in SECRET_DOTFILES or name.startswith(".env.")
 
 
 def _iter_files(root: Path, *, include_hidden: bool = False) -> Iterator[Path]:
@@ -65,6 +77,6 @@ def _iter_files(root: Path, *, include_hidden: bool = False) -> Iterator[Path]:
         dirnames[:] = kept
         base = Path(dirpath)
         for name in filenames:
-            if not include_hidden and name.startswith("."):
+            if not include_hidden and name.startswith(".") and not is_secret_dotfile(name):
                 continue
             yield base / name

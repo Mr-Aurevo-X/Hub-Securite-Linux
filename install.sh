@@ -62,8 +62,8 @@ detect_pkg_family() {
 flatpak_hint() {
   echo
   echo "Si GTK4 / Libadwaita ne sont pas disponibles sur cette distro, utilisez le Flatpak :"
-  echo "  https://github.com/Mr-Aurevo-X/Hub-Securite/releases"
-  echo "  (runtime Flathub org.gnome.Platform 49 — compatible toutes distros)"
+  echo "  https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases"
+  echo "  (runtime Flathub org.gnome.Platform — compatible toutes distros)"
 }
 
 run_as_root() {
@@ -212,10 +212,10 @@ install_app_files() {
   else
     # Fallback sans rsync — conserve updates/
     find "${INSTALL_DIR}" -mindepth 1 -maxdepth 1 ! -name 'updates' -exec rm -rf {} +
-    for item in main.py VERSION LICENSE COPYRIGHT LEGAL.md README.md requirements.txt \
+    for item in main.py VERSION LICENSE LICENSE.fr.md NOTICE COPYRIGHT LEGAL.md TERMS.md PRIVACY.md SECURITY.md TRADEMARK.md THIRD_PARTY_NOTICES.md README.md requirements.txt \
                 LANCER.sh INSTALLER-RACCOURCI.sh Hub-Securite.desktop \
                 install.sh uninstall.sh Makefile MANIFEST \
-                core ui packaging; do
+                core ui ui_kit packaging; do
       if [[ -e "${SCRIPT_DIR}/${item}" ]]; then
         cp -a "${SCRIPT_DIR}/${item}" "${INSTALL_DIR}/"
       fi
@@ -309,7 +309,7 @@ main() {
   echo "  ou      : ${LAUNCHER}"
   echo "  ou      : bash ${INSTALL_DIR}/LANCER.sh"
   echo "Desinstaller : bash ${INSTALL_DIR}/uninstall.sh"
-  echo "Flatpak (toutes distros) : https://github.com/Mr-Aurevo-X/Hub-Securite/releases"
+  echo "Flatpak (toutes distros) : https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases"
 }
 
 main "$@"
