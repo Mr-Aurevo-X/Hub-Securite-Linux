@@ -45,16 +45,24 @@ def load_journal() -> list[dict[str, Any]]:
     return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
 
 
-def append_journal(action_id: str, *, ok: bool, detail: str = "") -> None:
+def append_journal(
+    action_id: str,
+    *,
+    ok: bool,
+    detail: str = "",
+    changes: list[dict[str, Any]] | None = None,
+) -> None:
     rows = load_journal()
-    rows.append(
-        {
-            "id": action_id,
-            "ok": ok,
-            "detail": detail,
-            "at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        }
-    )
+    row: dict[str, Any] = {
+        "id": action_id,
+        "ok": ok,
+        "detail": detail,
+        "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    if changes:
+        # Previous modes, so a chmod action can be undone (see ``undo_last``).
+        row["changes"] = changes
+    rows.append(row)
     path = journal_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rows[-50:], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -116,33 +124,46 @@ def list_actions(report: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     return rows
 
 
-def _chmod_path(path: Path, mode: int) -> None:
+def _chmod_path(path: Path, mode: int, changes: list[dict[str, Any]] | None = None) -> None:
+    """chmod ``path`` (never through a symlink), recording the previous mode.
+
+    chmod follows symlinks and the pkexec fallback runs as root: a link such as
+    ``~/.ssh/id_rsa -> /etc/passwd`` must never reach it.
+    """
+    if path.is_symlink():
+        raise HardeningError(f"lien symbolique refusé : {path}")
+    before = path.lstat().st_mode & 0o7777
+    if before == mode:
+        return
     try:
         path.chmod(mode)
-        return
     except PermissionError:
-        completed = executil.run_pkexec(["chmod", oct(mode)[2:].zfill(4), str(path)])
+        completed = executil.run_pkexec(["chmod", "--", oct(mode)[2:].zfill(4), str(path)])
         executil.check_ok(completed, what=f"chmod {path}")
+    if changes is not None:
+        changes.append({"path": str(path), "before": before, "after": mode})
 
 
 def apply_firewall_enable() -> None:
     firewall.set_enabled(True)
 
 
-def apply_chmod_ssh() -> None:
+def apply_chmod_ssh(changes: list[dict[str, Any]] | None = None) -> None:
     home = Path.home()
     ssh = home / ".ssh"
-    if ssh.is_dir():
-        _chmod_path(ssh, 0o700)
+    if ssh.is_dir() and not ssh.is_symlink():
+        _chmod_path(ssh, 0o700, changes)
         for key_file in sorted(ssh.glob("id_*")):
+            if key_file.is_symlink():
+                continue
             if key_file.is_file() and not key_file.name.endswith(".pub"):
-                _chmod_path(key_file, 0o600)
+                _chmod_path(key_file, 0o600, changes)
     gnupg = home / ".gnupg"
-    if gnupg.is_dir():
-        _chmod_path(gnupg, 0o700)
+    if gnupg.is_dir() and not gnupg.is_symlink():
+        _chmod_path(gnupg, 0o700, changes)
 
 
-def apply_chmod_home() -> None:
+def apply_chmod_home(changes: list[dict[str, Any]] | None = None) -> None:
     home = Path.home()
     try:
         mode = home.stat().st_mode & 0o777
@@ -150,27 +171,61 @@ def apply_chmod_home() -> None:
         raise HardeningError(str(exc)) from exc
     if not (mode & 0o002):
         return
-    _chmod_path(home, 0o750)
+    _chmod_path(home, 0o750, changes)
+
+
+def undo_last(action_id: str) -> dict[str, Any]:
+    """Restore the modes recorded by the last successful chmod action ``action_id``.
+
+    Only chmod actions are undoable; the firewall is turned off from the Security page.
+    """
+    ident = str(action_id or "").strip()
+    if ident not in ("chmod_ssh", "chmod_home"):
+        raise HardeningError(ident)
+    rows = load_journal()
+    entry = next(
+        (row for row in reversed(rows) if row.get("id") == ident and row.get("ok") and row.get("changes")),
+        None,
+    )
+    if entry is None:
+        raise HardeningError(f"rien à annuler : {ident}")
+    restored: list[dict[str, Any]] = []
+    try:
+        for change in reversed(entry["changes"]):
+            path = Path(str(change.get("path") or ""))
+            before = int(change.get("before"))
+            if not path.is_absolute() or not 0 <= before <= 0o7777:
+                raise HardeningError(f"entrée de journal invalide : {change!r}")
+            _chmod_path(path, before, restored)
+    except (executil.ExecError, OSError, ValueError, TypeError) as exc:
+        append_journal(f"undo_{ident}", ok=False, detail=str(exc), changes=restored)
+        raise HardeningError(str(exc)) from exc
+    entry["changes"] = []
+    path = journal_path()
+    path.write_text(json.dumps(rows[-50:], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    append_journal(f"undo_{ident}", ok=True, changes=restored)
+    return {"ok": True, "id": ident, "restored": len(restored)}
 
 
 def apply(action_id: str) -> dict[str, Any]:
     ident = str(action_id or "").strip()
     if ident not in ACTION_IDS:
         raise HardeningError(ident)
+    changes: list[dict[str, Any]] = []
     try:
         if ident == "firewall_enable":
             apply_firewall_enable()
         elif ident == "chmod_ssh":
-            apply_chmod_ssh()
+            apply_chmod_ssh(changes)
         elif ident == "chmod_home":
-            apply_chmod_home()
+            apply_chmod_home(changes)
         else:
             raise HardeningError(ident)
-    except (executil.ExecError, OSError, firewall.FirewallError) as exc:
-        append_journal(ident, ok=False, detail=str(exc))
+    except (executil.ExecError, OSError, firewall.FirewallError, HardeningError) as exc:
+        append_journal(ident, ok=False, detail=str(exc), changes=changes)
         raise HardeningError(str(exc)) from exc
     extra = ""
     if ident == "chmod_ssh":
         extra = str(len([r for r in file_permissions.scan_sensitive() if r.get("status") == "warn"]))
-    append_journal(ident, ok=True, detail=extra)
+    append_journal(ident, ok=True, detail=extra, changes=changes)
     return {"ok": True, "id": ident}

@@ -62,3 +62,90 @@ def test_list_actions_marks_audit_and_related() -> None:
     related = [item for item in rows if item.get("page") == "secrets"]
     assert related
     assert related[0]["actionable"] is False
+
+
+def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, home: Path) -> None:
+    monkeypatch.setattr(hardening.Path, "home", staticmethod(lambda: home))
+    monkeypatch.setattr(hardening, "journal_path", lambda: tmp_path / "journal.json")
+    monkeypatch.setattr(hardening.file_permissions, "scan_sensitive", lambda: [])
+
+
+def test_chmod_ssh_never_follows_key_symlink(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A ~/.ssh/id_* symlink to a system file must not be chmod-ed (nor sent to pkexec)."""
+    home = tmp_path / "home"
+    ssh = home / ".ssh"
+    ssh.mkdir(parents=True)
+    ssh.chmod(0o700)
+    victim = tmp_path / "passwd"
+    victim.write_text("root:x:0:0", encoding="utf-8")
+    victim.chmod(0o644)
+    (ssh / "id_rsa").symlink_to(victim)
+    _isolate(monkeypatch, tmp_path, home)
+    pkexec_calls: list[list[str]] = []
+    monkeypatch.setattr(hardening.executil, "run_pkexec", lambda args, **_k: pkexec_calls.append(list(args)))
+    hardening.apply("chmod_ssh")
+    assert (victim.stat().st_mode & 0o777) == 0o644
+    assert pkexec_calls == []
+
+
+def test_chmod_path_refuses_symlink(tmp_path: Path) -> None:
+    target = tmp_path / "t"
+    target.write_text("x", encoding="utf-8")
+    link = tmp_path / "l"
+    link.symlink_to(target)
+    with pytest.raises(hardening.HardeningError):
+        hardening._chmod_path(link, 0o600)
+
+
+def test_chmod_ssh_journal_and_undo_restores_modes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    ssh = home / ".ssh"
+    ssh.mkdir(parents=True)
+    key = ssh / "id_ed25519"
+    key.write_text("secret", encoding="utf-8")
+    key.chmod(0o644)
+    ssh.chmod(0o755)
+    _isolate(monkeypatch, tmp_path, home)
+    hardening.apply("chmod_ssh")
+    entry = hardening.load_journal()[-1]
+    assert {c["path"]: (c["before"], c["after"]) for c in entry["changes"]} == {
+        str(ssh): (0o755, 0o700),
+        str(key): (0o644, 0o600),
+    }
+    result = hardening.undo_last("chmod_ssh")
+    assert result["restored"] == 2
+    assert (ssh.stat().st_mode & 0o777) == 0o755
+    assert (key.stat().st_mode & 0o777) == 0o644
+    assert hardening.load_journal()[-1]["id"] == "undo_chmod_ssh"
+    # Nothing left to undo a second time.
+    with pytest.raises(hardening.HardeningError):
+        hardening.undo_last("chmod_ssh")
+
+
+def test_chmod_home_undo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    home.chmod(0o777)
+    _isolate(monkeypatch, tmp_path, home)
+    hardening.apply("chmod_home")
+    assert (home.stat().st_mode & 0o777) == 0o750
+    hardening.undo_last("chmod_home")
+    assert (home.stat().st_mode & 0o777) == 0o777
+    home.chmod(0o755)
+
+
+def test_noop_action_records_no_changes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    home.chmod(0o700)
+    _isolate(monkeypatch, tmp_path, home)
+    hardening.apply("chmod_home")
+    assert "changes" not in hardening.load_journal()[-1]
+    with pytest.raises(hardening.HardeningError):
+        hardening.undo_last("chmod_home")
+
+
+def test_undo_refuses_firewall_and_unknown() -> None:
+    for ident in ("firewall_enable", "nope", ""):
+        with pytest.raises(hardening.HardeningError):
+            hardening.undo_last(ident)
