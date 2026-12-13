@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.7 — 2026-12-13
+
+- Hardening: new **Undo** button for the `~/.ssh` and home-folder actions. It is greyed out when there is nothing to undo, and shows the permissions it will put back before asking for confirmation.
+- FileGuard: new **Unfreeze** button. It is greyed out when no file is frozen, targets the selected frozen file (or all frozen files), and lists them with the mode it will restore before asking for confirmation. Same pkexec elevation as Freeze.
+- The journal names undo entries.
+
 ## 1.3.6 — 2026-12-13
 
 - Flatpak: GNOME 51 runtime (GNOME 49 is end-of-life).

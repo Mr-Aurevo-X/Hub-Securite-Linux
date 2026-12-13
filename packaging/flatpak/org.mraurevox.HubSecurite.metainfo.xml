@@ -43,6 +43,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.3.7" date="2026-12-13">
+      <description>
+        <p>Undo button for the SSH and home-folder hardening actions, and Unfreeze button in FileGuard. Both are greyed out when there is nothing to do, and show a summary before asking for confirmation.</p>
+      </description>
+    </release>
     <release version="1.3.6" date="2026-12-13">
       <description>
         <p>GNOME 51 runtime and reduced Flatpak permissions. Audits read the host /etc. Update check is opt-in (off by default). Safer hardening (no chmod through symlinks, undo) and FileGuard unfreeze. Wider secret scan with masked excerpts. GPL-3.0-or-later legal files, English README. Icon and sidebar rendering fixes.</p>
