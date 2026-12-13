@@ -55,10 +55,12 @@ case cochée → 1 appel, `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/r
    Les liens symboliques sont désormais ignorés, et `_chmod_path` refuse tout lien.
 3. **Annulation du durcissement** : le journal enregistre le mode précédent de chaque
    chemin modifié ; `hardening.undo_last("chmod_ssh" | "chmod_home")` le restaure.
-   (Pare-feu : se désactive depuis la page Sécurité.) **Pas encore de bouton dans l'UI** (§7).
+   (Pare-feu : se désactive depuis la page Sécurité.) Bouton **Annuler** sur la page Durcissement
+   (1.3.7) : grisé s'il n'y a rien à annuler, résumé des droits restaurés puis confirmation.
 4. **FileGuard « Figer » sans retour arrière** (`chmod 0400` + `chattr +i` via pkexec) :
    le mode d'origine est mémorisé et `fileguard.unfreeze()` retire `+i` et le restaure.
-   **Pas encore de bouton dans l'UI** (§7).
+   Bouton **Dégeler** sur la page FileGuard (1.3.7) : grisé si rien n'est figé, cible le fichier
+   sélectionné s'il est figé (sinon tous), résumé puis confirmation ; même élévation pkexec.
 5. **Scan de secrets** :
    - lisait chaque fichier en entier pour en tester 8 Ko → lecture bornée, fichiers > 2 Mio ignorés ;
    - ne voyait jamais `.env`, `.env.*`, `.netrc`, `.npmrc`, `.pypirc`, `.git-credentials`,
@@ -157,7 +159,7 @@ refusé sur Flathub) → archive PyPI 7.2.2 épinglée par sha256, build hors li
 
 ## 7. Reste à faire / questions produit
 
-1. Boutons UI « Annuler » (durcissement) et « Dégeler » (FileGuard) : le cœur est prêt et testé, l'UI non.
+1. ~~Boutons UI « Annuler » et « Dégeler »~~ : faits en 1.3.7 (§3, points 3 et 4).
 2. Interdire de verrouiller **son propre** compte (page Sécurité) ? Aujourd'hui possible après confirmation.
 3. Confirmation avant changement de gouverneur CPU, et remplacer `pkexec python3 -c` par une commande lisible (ex. `cpupower`) ?
 4. Prefs existantes : `save_settings` écrit tous les défauts ; les utilisateurs actuels ont donc

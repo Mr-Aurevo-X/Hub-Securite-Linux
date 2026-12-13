@@ -12,6 +12,7 @@ from core import audit, executil, file_permissions, firewall, i18n
 from core.paths import config_dir
 
 ACTION_IDS = ("firewall_enable", "chmod_ssh", "chmod_home")
+UNDOABLE_IDS = ("chmod_ssh", "chmod_home")
 
 _TITLE_KEYS = {
     "firewall_enable": "hardening_firewall",
@@ -69,8 +70,13 @@ def append_journal(
 
 
 def action_title(action_id: str) -> str:
-    key = _TITLE_KEYS.get(action_id)
-    return i18n.t(key) if key else action_id
+    ident = str(action_id or "")
+    if ident.startswith("undo_"):
+        base = ident[len("undo_"):]
+        if base in _TITLE_KEYS:
+            return i18n.t("hardening_undo_journal", title=i18n.t(_TITLE_KEYS[base]))
+    key = _TITLE_KEYS.get(ident)
+    return i18n.t(key) if key else ident
 
 
 def list_actions(report: dict[str, Any] | None = None) -> list[dict[str, Any]]:
@@ -174,19 +180,51 @@ def apply_chmod_home(changes: list[dict[str, Any]] | None = None) -> None:
     _chmod_path(home, 0o750, changes)
 
 
+def _undo_entry(rows: list[dict[str, Any]], ident: str) -> dict[str, Any] | None:
+    return next(
+        (row for row in reversed(rows) if row.get("id") == ident and row.get("ok") and row.get("changes")),
+        None,
+    )
+
+
+def undo_plan(action_id: str) -> list[dict[str, Any]]:
+    """What ``undo_last(action_id)`` would restore: ``[{path, before, after}]``, ``[]`` if nothing.
+
+    Read-only (journal only); used to grey out the Undo button and to show the summary.
+    """
+    ident = str(action_id or "").strip()
+    if ident not in UNDOABLE_IDS:
+        return []
+    entry = _undo_entry(load_journal(), ident)
+    if entry is None:
+        return []
+    plan: list[dict[str, Any]] = []
+    for change in reversed(entry["changes"]):
+        if not isinstance(change, dict):
+            continue
+        try:
+            plan.append(
+                {
+                    "path": str(change.get("path") or ""),
+                    "before": int(change.get("before")) & 0o7777,
+                    "after": int(change.get("after")) & 0o7777,
+                }
+            )
+        except (TypeError, ValueError):
+            continue
+    return plan
+
+
 def undo_last(action_id: str) -> dict[str, Any]:
     """Restore the modes recorded by the last successful chmod action ``action_id``.
 
     Only chmod actions are undoable; the firewall is turned off from the Security page.
     """
     ident = str(action_id or "").strip()
-    if ident not in ("chmod_ssh", "chmod_home"):
+    if ident not in UNDOABLE_IDS:
         raise HardeningError(ident)
     rows = load_journal()
-    entry = next(
-        (row for row in reversed(rows) if row.get("id") == ident and row.get("ok") and row.get("changes")),
-        None,
-    )
+    entry = _undo_entry(rows, ident)
     if entry is None:
         raise HardeningError(f"rien à annuler : {ident}")
     restored: list[dict[str, Any]] = []

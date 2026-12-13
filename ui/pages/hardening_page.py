@@ -11,11 +11,21 @@ from ui.helpers import run_in_thread, show_toast
 from ui.pages import common
 
 
+def _mode(value: int) -> str:
+    return oct(int(value) & 0o7777)[2:].zfill(4)
+
+
+def undo_summary(plan: list[dict[str, Any]]) -> str:
+    """One line per path: current mode → mode that Undo puts back."""
+    return "\n".join(f"{item['path']} : {_mode(item['after'])} → {_mode(item['before'])}" for item in plan)
+
+
 class HardeningPage:
     def __init__(self, window: Gtk.Window, toast: Gtk.Widget) -> None:
         self._window = window
         self._toast = toast
         self._rows: list[dict[str, Any]] = []
+        self.undo_buttons: dict[str, Gtk.Button] = {}
         self.widget = self._build()
         self.reload()
 
@@ -60,6 +70,7 @@ class HardeningPage:
 
     def reload(self) -> None:
         common.clear_list(self._list)
+        self.undo_buttons = {}
         self._rows = hardening.list_actions()
         if not self._rows:
             row = Adw.ActionRow()
@@ -70,7 +81,19 @@ class HardeningPage:
             row.set_title(str(item.get("title") or item.get("label") or ""))
             row.set_subtitle(str(item.get("label") or item.get("check_id") or ""))
             if item.get("actionable"):
+                action_id = str(item.get("id") or "")
+                if action_id in hardening.UNDOABLE_IDS:
+                    undo = Gtk.Button(label=i18n.t("hardening_undo"))
+                    undo.set_valign(Gtk.Align.CENTER)
+                    has_undo = bool(hardening.undo_plan(action_id))
+                    undo.set_sensitive(has_undo)
+                    if not has_undo:
+                        undo.set_tooltip_text(i18n.t("hardening_undo_none"))
+                    undo.connect("clicked", lambda *_a, action=item: self._confirm_undo(action))
+                    row.add_suffix(undo)
+                    self.undo_buttons[action_id] = undo
                 btn = Gtk.Button(label=i18n.t("hardening_apply"))
+                btn.set_valign(Gtk.Align.CENTER)
                 btn.add_css_class("suggested-action")
                 btn.connect("clicked", lambda *_a, action=item: self._confirm_apply(action))
                 row.add_suffix(btn)
@@ -116,6 +139,43 @@ class HardeningPage:
                 self.reload()
                 return
             show_toast(self._toast, i18n.t("hardening_done"))
+            self.reload()
+            page = getattr(self._window, "_audit_page", None)
+            start = getattr(page, "start_scan", None)
+            if callable(start):
+                start()
+
+        run_in_thread(work, done)
+
+    def _confirm_undo(self, item: dict[str, Any]) -> Any:
+        action_id = str(item.get("id") or "")
+        plan = hardening.undo_plan(action_id)
+        if not plan:
+            show_toast(self._toast, i18n.t("hardening_undo_none"), 4)
+            self.reload()
+            return None
+        title = str(item.get("title") or hardening.action_title(action_id))
+        return confirm_dialog(
+            self._window,
+            i18n.t("hardening_undo_heading", title=title),
+            i18n.t("hardening_undo_body", lines=undo_summary(plan)),
+            confirm_label=i18n.t("hardening_undo_confirm"),
+            cancel_label=i18n.t("hardening_undo_keep"),
+            destructive=False,
+            on_confirm=lambda: self._undo(action_id),
+        )
+
+    def _undo(self, action_id: str) -> None:
+        def work() -> dict[str, Any]:
+            return hardening.undo_last(action_id)
+
+        def done(result: Any, error: BaseException | None) -> None:
+            if error is not None:
+                show_toast(self._toast, i18n.t("hardening_failed", error=str(error)), 6)
+                self.reload()
+                return
+            restored = result.get("restored", 0) if isinstance(result, dict) else 0
+            show_toast(self._toast, i18n.t("hardening_undone", count=restored))
             self.reload()
             page = getattr(self._window, "_audit_page", None)
             start = getattr(page, "start_scan", None)

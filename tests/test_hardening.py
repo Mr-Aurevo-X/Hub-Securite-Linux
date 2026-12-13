@@ -149,3 +149,19 @@ def test_undo_refuses_firewall_and_unknown() -> None:
     for ident in ("firewall_enable", "nope", ""):
         with pytest.raises(hardening.HardeningError):
             hardening.undo_last(ident)
+
+
+def test_undo_plan_follows_journal(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    ssh = home / ".ssh"
+    ssh.mkdir(parents=True)
+    ssh.chmod(0o755)
+    _isolate(monkeypatch, tmp_path, home)
+    assert hardening.undo_plan("chmod_ssh") == []
+    hardening.apply("chmod_ssh")
+    assert hardening.undo_plan("chmod_ssh") == [{"path": str(ssh), "before": 0o755, "after": 0o700}]
+    assert hardening.undo_plan("chmod_home") == []
+    assert hardening.undo_plan("firewall_enable") == []
+    hardening.undo_last("chmod_ssh")
+    assert hardening.undo_plan("chmod_ssh") == []
+    assert hardening.action_title("undo_chmod_ssh") != "undo_chmod_ssh"

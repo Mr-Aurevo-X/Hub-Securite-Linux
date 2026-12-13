@@ -21,6 +21,21 @@ _STATUS_KEYS = {
 }
 
 
+def _mode(value: int) -> str:
+    return oct(int(value) & 0o7777)[2:].zfill(4)
+
+
+def unfreeze_targets(frozen: dict[str, int], selected: str | None) -> list[str]:
+    """The selected file when FileGuard froze it, otherwise every frozen file."""
+    if selected and selected in frozen:
+        return [selected]
+    return sorted(frozen)
+
+
+def unfreeze_summary(frozen: dict[str, int], targets: list[str]) -> str:
+    return "\n".join(f"{path} : 0400 → {_mode(frozen[path])}" for path in targets)
+
+
 class FileGuardPage:
     def __init__(self, window: Gtk.Window, toast: Gtk.Widget) -> None:
         self._window = window
@@ -45,6 +60,9 @@ class FileGuardPage:
         save.connect("clicked", lambda *_: self._save_baseline())
         freeze = Gtk.Button(label=i18n.t("fileguard_freeze"))
         freeze.connect("clicked", lambda *_: self._confirm_freeze())
+        self.unfreeze_button = Gtk.Button(label=i18n.t("fileguard_unfreeze"))
+        self.unfreeze_button.connect("clicked", lambda *_: self._confirm_unfreeze())
+        self._unfreeze_row = common.action_row(i18n.t("fileguard_unfreeze"), self.unfreeze_button)
         add = Gtk.Button(label=i18n.t("fileguard_add"))
         add.connect("clicked", lambda *_: compat.select_folder(self._window, self._add_path))
         box.append(
@@ -54,6 +72,7 @@ class FileGuardPage:
                     common.action_row(i18n.t("fileguard_scan"), scan),
                     common.action_row(i18n.t("fileguard_save"), save),
                     common.action_row(i18n.t("fileguard_freeze"), freeze),
+                    self._unfreeze_row,
                     common.action_row(i18n.t("fileguard_add"), add),
                 ],
             )
@@ -64,7 +83,22 @@ class FileGuardPage:
         self._list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self._list.add_css_class("boxed-list")
         box.append(common.scrolled(self._list))
+        self.refresh_unfreeze()
         return common.scrolled(box)
+
+    def _selected_path(self) -> str | None:
+        item = self._selected()
+        return str(item.get("path") or "") or None if item else None
+
+    def refresh_unfreeze(self) -> None:
+        """Grey out Unfreeze when FileGuard has frozen nothing."""
+        frozen = fileguard.load_frozen()
+        has = bool(frozen)
+        self.unfreeze_button.set_sensitive(has)
+        self.unfreeze_button.set_tooltip_text(None if has else i18n.t("fileguard_unfreeze_none"))
+        self._unfreeze_row.set_subtitle(
+            i18n.t("fileguard_unfreeze_count", count=len(frozen)) if has else i18n.t("fileguard_unfreeze_none")
+        )
 
     def _show_paths(self) -> None:
         paths = fileguard.load_watch_paths() or fileguard.default_watch_paths()
@@ -95,6 +129,7 @@ class FileGuardPage:
             row = Adw.ActionRow()
             row.set_title(i18n.t("fileguard_empty"))
             self._list.append(row)
+            self.refresh_unfreeze()
             return
         for item in self._files:
             status = str(item.get("status") or "ok")
@@ -102,6 +137,7 @@ class FileGuardPage:
             row.set_title(str(item.get("path") or ""))
             row.set_subtitle(f"{i18n.t(_STATUS_KEYS.get(status, 'fileguard_status_ok'))} · {item.get('mode', '')}")
             self._list.append(row)
+        self.refresh_unfreeze()
 
     def _scan(self) -> None:
         def work() -> dict[str, Any]:
@@ -155,6 +191,40 @@ class FileGuardPage:
                 show_toast(self._toast, i18n.t("fileguard_failed", error=str(error)), 6)
                 return
             show_toast(self._toast, i18n.t("fileguard_frozen"))
+            self.refresh_unfreeze()
+            self._scan()
+
+        run_in_thread(work, done)
+
+    def _confirm_unfreeze(self) -> Any:
+        frozen = fileguard.load_frozen()
+        targets = unfreeze_targets(frozen, self._selected_path())
+        if not targets:
+            show_toast(self._toast, i18n.t("fileguard_unfreeze_none"), 4)
+            self.refresh_unfreeze()
+            return None
+        return confirm_dialog(
+            self._window,
+            i18n.t("fileguard_unfreeze_heading", count=len(targets)),
+            i18n.t("fileguard_unfreeze_body", lines=unfreeze_summary(frozen, targets)),
+            confirm_label=i18n.t("fileguard_unfreeze"),
+            cancel_label=i18n.t("fileguard_unfreeze_keep"),
+            destructive=False,
+            on_confirm=lambda: self._unfreeze(targets),
+        )
+
+    def _unfreeze(self, targets: list[str]) -> None:
+        def work() -> int:
+            for path in targets:
+                fileguard.unfreeze(Path(path))
+            return len(targets)
+
+        def done(result: Any, error: BaseException | None) -> None:
+            self.refresh_unfreeze()
+            if error is not None:
+                show_toast(self._toast, i18n.t("fileguard_failed", error=str(error)), 6)
+                return
+            show_toast(self._toast, i18n.t("fileguard_unfrozen", count=result))
             self._scan()
 
         run_in_thread(work, done)
