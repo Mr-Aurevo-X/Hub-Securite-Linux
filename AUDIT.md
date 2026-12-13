@@ -15,7 +15,7 @@ pkexec simulé. L'app a été lancée avec une config jetable (`XDG_CONFIG_HOME`
 | `make dist` | OK, mais tarball nommé `Gest_Linux_Pro-1.3.5.tar.gz` (voir §6) |
 | `packaging/build-flatpak.sh` (runtime 49, manifest d'origine) | OK, bundle 372 Ko, metainfo + .desktop validés |
 | `flatpak-builder`, manifest corrigé avec runtime 49 (test des permissions) | OK : psutil compilé hors ligne, métadonnées réduites à ipc, network, x11/wayland, dri, host, `org.freedesktop.Flatpak` |
-| `packaging/build-flatpak.sh` (runtime 51) | **pas fait** : `flatpak install --user flathub org.gnome.Platform//51 org.gnome.Sdk//51` s'est terminé sans installer Platform ni Sdk 51 (seuls les `.Locale` 51 sont arrivés) ; le manifest reste en 49 sur cette branche |
+| `packaging/build-flatpak.sh` (runtime 51) | OK : GTK 4.24, libadwaita 1.10, Python 3.14.10, psutil 7.2.2 ; bundle installé pour test |
 | `install.sh --skip-deps` **sans rsync** (PATH sans rsync) | échouait en pratique : `ui_kit/` non copié → corrigé, app importable |
 | `shellcheck -S warning` | 1 faux positif (`LANCER.sh` SC2163, `export "${_line}"` voulu) |
 | `gitleaks git` (27 commits) | aucun secret |
@@ -33,10 +33,11 @@ Fonctions exécutées (lecture seule) : audit (17 contrôles, 3,8 s), inventaire
 115 certificats, RepoRadar (59 sources pacman + remotes Flatpak), permissions `~/.ssh` / `~/.gnupg`,
 scan de secrets sur un dossier de test, FileGuard (baseline puis détection d'un fichier modifié).
 
-**Dans le sandbox Flatpak** (build corrigé, permissions réduites) : les 8 écrans s'ouvrent sans
+**Dans le sandbox Flatpak** (build corrigé, GNOME 49 puis 51, permissions réduites) : les 8 écrans s'ouvrent sans
 erreur et la page Sécurité est remplie par les commandes hôte (ufw actif, utilisateurs,
 gouverneur ; `pkexec` trouvé sur l'hôte). Audit, certificats et RepoRadar donnent **exactement**
-les mêmes résultats qu'en natif (score 92, 115 certificats, 62 sources).
+les mêmes résultats qu'en natif (115 certificats, 62 sources ; score 92, puis 86 quand une
+mise à jour pacman est arrivée sur la machine, en natif comme en Flatpak).
 
 **Réseau au démarrage, mesuré** (appels HTTP interceptés) : prefs sans la clé → **0 appel** ;
 case cochée → 1 appel, `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases/latest`.
@@ -70,11 +71,17 @@ case cochée → 1 appel, `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/r
 6. **Vérification des MAJ GitHub désactivée par défaut** (décision produit) : aucun appel
    réseau au démarrage sauf si l'utilisateur coche la case. README, LEGAL, RGPD (in-app),
    metainfo et libellé des réglages mis à jour.
-7. Manifest Flatpak : runtime GNOME 49 conservé pour l’instant (**en fin de vie depuis le 18/10/2026**, passage à 51 en attente du build),
+7. Manifest Flatpak : runtime GNOME 51 (49 est en fin de vie depuis le 18/10/2026),
    permissions réduites, psutil épinglé (§4).
 8. Liens `github.com/Mr-Aurevo-X/Hub-Securite/releases` (dépôt inexistant) →
    `Hub-Securite-Linux` dans `install.sh` et `packaging/COMPAT.md` ; `ui_kit/` manquait dans `MANIFEST`.
 9. `install.sh` sans rsync ne copiait pas `ui_kit/` : l'app installée ne pouvait pas démarrer.
+12. **Icônes cassées dans le Flatpak** (8 sur 17 : barre latérale, en-tête) : le sandbox voit le
+    thème Breeze de l'hôte (`/run/host/share/icons`) sans pouvoir y résoudre ces noms, et GTK
+    dessinait « image-missing ». Sous Flatpak, si une icône témoin manque, l'app passe
+    `gtk-icon-theme-name` à Adwaita (fourni par le runtime) ; il ne reste alors aucune icône
+    manquante. En natif rien ne change. La page Permissions utilise `channel-secure-symbolic`
+    (cadenas présent partout) au lieu de `folder-lock-symbolic`, absent d'Adwaita et de Breeze.
 10. **Licence et fichiers légaux alignés sur l'app Windows `Hub-Securite`** : GPL-3.0-or-later
     (texte `LICENSE` identique à la référence), plus `LICENSE.fr.md`, `NOTICE`, `PRIVACY.md`
     (appels réseau et fichiers XDG réels), `SECURITY.md`, `TERMS.md`, `TRADEMARK.md`,
@@ -87,7 +94,7 @@ case cochée → 1 appel, `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/r
     « Linux (Flatpak) », Features, Install Flatpak uniquement avec `releases/latest/download` et
     contrôle SHA-256, Privacy, Build from source, License).
 
-Tests : 154 → 174, tous verts (durcissement + annulation + symlinks, FileGuard gel/dégel,
+Tests : 154 → 175, tous verts (durcissement + annulation + symlinks, FileGuard gel/dégel,
 secrets, `/etc` hôte sous Flatpak, défaut opt-in de la vérif. MAJ).
 
 ## 4. Manifest Flatpak
@@ -166,12 +173,11 @@ refusé sur Flathub) → archive PyPI 7.2.2 épinglée par sha256, build hors li
 8. RepoRadar : tout hôte hors liste blanche est « warn » (57/59 miroirs Arch officiels sur cette machine) ; pré-remplir les miroirs officiels ?
 9. Renommer `Gest_Linux_Pro` (Makefile, MANIFEST), corriger/supprimer les modèles README publics et `sync-public-readmes.sh`, retirer le topic `polyform-noncommercial`, aligner la description GitHub (« 100% local »).
 10. Ruff : 74 avertissements de style préexistants (aucun nouveau).
-11. Flatpak : des icônes de la barre latérale et de l'en-tête s'affichent cassées
-    (`security-high-symbolic`, `security-medium-symbolic`, `application-certificate-symbolic`,
-    `folder-lock-symbolic`, …) : le thème Adwaita du runtime ne les fournit plus, en natif c'est le
-    thème de l'hôte. Embarquer les icônes ou choisir des noms présents dans Adwaita.
-12. Bundle de test installé (`flatpak install --user --reinstall`, runtime 49) et lancé par un vrai
+11. Bundle de test installé (`flatpak install --user --reinstall`, d’abord en runtime 49) et lancé par un vrai
     `flatpak run` depuis le raccourci du Bureau : l'app démarre avec les permissions réduites.
     Restent à valider à la main : notifications via le portail et lecteur d'écran (bus
     d'accessibilité), maintenant que les sockets de bus complets sont retirés.
-13. **Passer le runtime à GNOME 51** (49 est en fin de vie) : changer `runtime-version` dans le manifest, builder avec `packaging/build-flatpak.sh`, refaire le test dans le sandbox. L'installation du runtime et du SDK 51 a échoué pendant cet audit (seuls les `.Locale` 51 sont installés).
+    À 18:26, le relancement (build GNOME 51) a échoué pour **toutes** les applis Flatpak
+    (`bwrap: Can't find source path /run/user/1000/doc/by-app/...`) : le montage FUSE du portail de
+    documents a disparu alors que `xdg-document-portal` est actif. Problème de l'hôte, à régler par
+    `systemctl --user restart xdg-document-portal` (non fait sans accord).
