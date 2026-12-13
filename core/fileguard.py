@@ -194,14 +194,65 @@ def _under_home(path: Path) -> Path:
     return resolved
 
 
+def frozen_path() -> Path:
+    return config_dir() / "fileguard-frozen.json"
+
+
+def load_frozen() -> dict[str, int]:
+    """Frozen files and their mode before ``freeze`` (for ``unfreeze``)."""
+    try:
+        data = json.loads(frozen_path().read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out: dict[str, int] = {}
+    for key, value in data.items():
+        try:
+            out[str(key)] = int(value) & 0o7777
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _save_frozen(rows: dict[str, int]) -> None:
+    dest = frozen_path()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def freeze(path: Path) -> dict[str, Any]:
     target = _under_home(path)
+    before = target.stat().st_mode & 0o7777
+    frozen = load_frozen()
+    frozen.setdefault(str(target), before)
+    _save_frozen(frozen)
     try:
         os.chmod(target, 0o400)
     except PermissionError:
-        completed = executil.run_pkexec(["chmod", "0400", str(target)])
+        completed = executil.run_pkexec(["chmod", "--", "0400", str(target)])
         executil.check_ok(completed, what="chmod freeze")
     if host.which("chattr"):
         completed = executil.run_pkexec(["chattr", "+i", str(target)])
         executil.check_ok(completed, what="chattr +i")
     return {"ok": True, "path": str(target)}
+
+
+def unfreeze(path: Path) -> dict[str, Any]:
+    """Undo ``freeze``: drop the immutable flag, restore the recorded mode."""
+    target = _under_home(path)
+    frozen = load_frozen()
+    if str(target) not in frozen:
+        raise FileGuardError(f"non figé par FileGuard : {target}")
+    before = frozen[str(target)]
+    if host.which("chattr"):
+        completed = executil.run_pkexec(["chattr", "-i", str(target)])
+        executil.check_ok(completed, what="chattr -i")
+    try:
+        os.chmod(target, before)
+    except PermissionError:
+        completed = executil.run_pkexec(["chmod", "--", oct(before)[2:].zfill(4), str(target)])
+        executil.check_ok(completed, what="chmod unfreeze")
+    frozen.pop(str(target), None)
+    _save_frozen(frozen)
+    return {"ok": True, "path": str(target), "mode": before}

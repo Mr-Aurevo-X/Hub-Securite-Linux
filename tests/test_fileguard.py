@@ -54,3 +54,63 @@ def test_freeze_rejects_outside_home(tmp_path: Path, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(fileguard.Path, "home", staticmethod(lambda: home))
     with pytest.raises(fileguard.FileGuardError):
         fileguard.freeze(outside)
+
+
+def _fake_privileged(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[list[str]]:
+    """Record pkexec calls instead of running them (no chattr on the host)."""
+    calls: list[list[str]] = []
+
+    def fake_pkexec(args, **_kwargs):
+        calls.append(list(args))
+        import subprocess
+
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(fileguard.executil, "run_pkexec", fake_pkexec)
+    monkeypatch.setattr(fileguard.host, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(fileguard, "frozen_path", lambda: tmp_path / "frozen.json")
+    return calls
+
+
+def test_freeze_then_unfreeze_restores_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    target = home / ".env"
+    target.write_text("A=1", encoding="utf-8")
+    target.chmod(0o640)
+    monkeypatch.setattr(fileguard.Path, "home", staticmethod(lambda: home))
+    calls = _fake_privileged(monkeypatch, tmp_path)
+    fileguard.freeze(target)
+    assert (target.stat().st_mode & 0o777) == 0o400
+    assert ["chattr", "+i", str(target.resolve())] in calls
+    assert fileguard.load_frozen() == {str(target.resolve()): 0o640}
+    result = fileguard.unfreeze(target)
+    assert result["mode"] == 0o640
+    assert (target.stat().st_mode & 0o777) == 0o640
+    assert ["chattr", "-i", str(target.resolve())] in calls
+    assert fileguard.load_frozen() == {}
+
+
+def test_unfreeze_refuses_unknown_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    target = home / "notes.txt"
+    target.write_text("x", encoding="utf-8")
+    monkeypatch.setattr(fileguard.Path, "home", staticmethod(lambda: home))
+    calls = _fake_privileged(monkeypatch, tmp_path)
+    with pytest.raises(fileguard.FileGuardError):
+        fileguard.unfreeze(target)
+    assert calls == []
+
+
+def test_freeze_symlink_out_of_home_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    outside = tmp_path / "shadow"
+    outside.write_text("x", encoding="utf-8")
+    (home / "link").symlink_to(outside)
+    monkeypatch.setattr(fileguard.Path, "home", staticmethod(lambda: home))
+    calls = _fake_privileged(monkeypatch, tmp_path)
+    with pytest.raises(fileguard.FileGuardError):
+        fileguard.freeze(home / "link")
+    assert calls == []
