@@ -13,6 +13,10 @@
       Le paquet Flatpak exécute l’interface dans le runtime GNOME et relaie
       les commandes système vers l’hôte (flatpak-spawn --host + pkexec).
     </p>
+    <p>
+      Aucune télémétrie. La vérification des versions sur GitHub au démarrage
+      est désactivée par défaut et s’active dans les Préférences.
+    </p>
   </description>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>

@@ -19,7 +19,7 @@ Le code source est un logiciel libre sous licence [GPL-3.0-or-later](LICENSE).
 Mr-Aurevo-X **ne collecte aucune donnée personnelle**. Pas de compte, pas de télémétrie, pas de publicité, pas de revente.
 
 - Stockage local : `~/.config/Mr-Aurevo-X/hubs/securite/`
-- **Vérif. versions au démarrage** (Préférences, activée par défaut, désactivable) : GET `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases` (lecture seule). GitHub peut voir IP / User-Agent selon **sa** politique.
+- **Vérif. versions au démarrage** (Préférences, **désactivée par défaut**, à activer soi-même ; aucun appel réseau au démarrage sinon) : GET `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases` (lecture seule). GitHub peut voir IP / User-Agent selon **sa** politique.
 - **Audit :** contrôles locaux (firewall, permissions, secrets, fail2ban, `ss`, AppArmor / SELinux, comptes). `checkupdates` (Arch) peut contacter les miroirs de paquets ; `pacman -Qqu` reste sur le cache local.
 - Dons : Discord / crypto (in-app), sur clic.
 
@@ -48,7 +48,7 @@ Source code is free software under [GPL-3.0-or-later](LICENSE).
 Mr-Aurevo-X **collects no personal data**. No account, no telemetry, no ads, no resale.
 
 - Local storage: `~/.config/Mr-Aurevo-X/hubs/securite/`
-- **Startup version check** (Preferences, on by default, can be disabled): GET `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases` (read-only). GitHub may see IP / User-Agent under **its** policy.
+- **Startup version check** (Preferences, **off by default**, opt-in; no network call at startup otherwise): GET `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases` (read-only). GitHub may see IP / User-Agent under **its** policy.
 - **Audit:** local checks (firewall, permissions, secrets, fail2ban, `ss`, AppArmor / SELinux, accounts). Arch `checkupdates` may contact package mirrors; `pacman -Qqu` stays cache-only.
 - Donate links on click.
 
