@@ -2,7 +2,7 @@
 
 | Canal | Repo | Paquet | Notes |
 | --- | --- | --- | --- |
-| **Flatpak (seul canal)** | [Hub-Securite-Linux/releases](https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases) | `org.mraurevox.HubSecurite.flatpak` | Même UI (runtime Flathub GNOME 51) sur CachyOS, Arch, Fedora, Ubuntu, Mint, openSUSE ; **vérif. MAJ** via API `Hub-Securite-Linux` (opt-in, désactivée par défaut) |
+| **Flatpak (seul canal)** | [Hub-Securite-Linux/releases](https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases) | `org.mraurevox.HubSecurite.flatpak` | Même UI (runtime Flathub GNOME) sur CachyOS, Arch, Fedora, Ubuntu, Mint, openSUSE ; **vérif. MAJ** via API `Hub-Securite-Linux` (opt-in, désactivée par défaut) |
 
 Crypto Tracker et UtilKit restent sur les hubs `linux-releases` / `linux-flatpak-releases`. **Gest n’y est plus publié.**
 

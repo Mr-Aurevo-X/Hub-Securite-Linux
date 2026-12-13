@@ -5,34 +5,33 @@ sdk: org.gnome.Sdk
 command: hub-securite
 finish-args:
   - --share=ipc
-  - --share=network
   - --socket=fallback-x11
   - --socket=wayland
   - --device=dri
+  # Opt-in GitHub release check only (off by default, see LEGAL.md).
+  - --share=network
+  # Read the home folder (secrets, FileGuard, permissions) and the host /etc
+  # (mounted at /run/host/etc: sshd_config, mirrors, certificates).
   - --filesystem=host
-  - --filesystem=xdg-config/hub-securite:create
-  - --filesystem=xdg-data/hub-securite:create
+  # Host tools (pkexec, ufw, systemctl, usermod, chattr…) run via flatpak-spawn --host.
+  # This permission is a sandbox escape by design: the app audits the host.
   - --talk-name=org.freedesktop.Flatpak
-  - --talk-name=org.freedesktop.Notifications
-  - --system-talk-name=org.freedesktop.PolicyKit1
-  - --system-talk-name=org.freedesktop.systemd1
-  - --socket=system-bus
-  - --socket=session-bus
 modules:
   - name: python3-psutil
     buildsystem: simple
-    build-options:
-      build-args:
-        - --share=network
     build-commands:
-      - python3 -m pip install --prefix=${FLATPAK_DEST} "psutil>=5.9,<8"
+      - python3 -m pip install --no-index --no-build-isolation --no-deps --prefix=${FLATPAK_DEST} psutil-7.2.2.tar.gz
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz
+        sha256: 0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372
   - name: hub-securite
     buildsystem: simple
     build-commands:
       - install -d ${FLATPAK_DEST}/share/hub-securite
       - find core ui ui_kit -type d -name __pycache__ -prune -exec rm -rf {} +
       - find core ui ui_kit -type f -name '*.pyc' -delete
-      - cp -a main.py VERSION LICENSE COPYRIGHT LEGAL.md README.md requirements.txt core ui ui_kit ${FLATPAK_DEST}/share/hub-securite/
+      - cp -a main.py VERSION LICENSE LICENSE.fr.md NOTICE COPYRIGHT LEGAL.md TERMS.md PRIVACY.md SECURITY.md TRADEMARK.md THIRD_PARTY_NOTICES.md README.md requirements.txt core ui ui_kit ${FLATPAK_DEST}/share/hub-securite/
       - install -Dm755 packaging/flatpak/hub-securite.in ${FLATPAK_DEST}/bin/hub-securite
       - install -Dm644 packaging/flatpak/org.mraurevox.HubSecurite.desktop
         ${FLATPAK_DEST}/share/applications/org.mraurevox.HubSecurite.desktop

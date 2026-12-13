@@ -63,7 +63,7 @@ flatpak_hint() {
   echo
   echo "Si GTK4 / Libadwaita ne sont pas disponibles sur cette distro, utilisez le Flatpak :"
   echo "  https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases"
-  echo "  (runtime Flathub org.gnome.Platform 51 — compatible toutes distros)"
+  echo "  (runtime Flathub org.gnome.Platform — compatible toutes distros)"
 }
 
 run_as_root() {
