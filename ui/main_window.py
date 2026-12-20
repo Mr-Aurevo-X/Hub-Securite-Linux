@@ -2162,7 +2162,7 @@ class MainWindow(Adw.ApplicationWindow):
         show_toast(self._toast_overlay, "Création du cliché en cours…", timeout=5)
 
         def work() -> dict[str, Any]:
-            return backup.create_snapshot("Gest_Linux_Pro")
+            return backup.create_snapshot("Hub Sécurité")
 
         def done(_result: Any, error: BaseException | None) -> None:
             self._set_busy(False)

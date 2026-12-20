@@ -1,7 +1,7 @@
 # linux-releases
 
 Releases **natives** publiques pour les apps listées ici (pas de sources).  
-**Crypto Tracker** sur ce hub. **Hub Sécurité** (Flatpak) : [Gest_Linux_Pro](https://github.com/Mr-Aurevo-X/Hub-Securite). **UtilKit** : [UtilKit](https://github.com/Mr-Aurevo-X/UtilKit).
+**Crypto Tracker** sur ce hub. **Hub Sécurité** (Flatpak) : [Hub-Securite](https://github.com/Mr-Aurevo-X/Hub-Securite). **UtilKit** : [UtilKit](https://github.com/Mr-Aurevo-X/UtilKit).
 
 **Pas de Flatpak ici.** → https://github.com/Mr-Aurevo-X/linux-flatpak-releases
 
@@ -39,7 +39,7 @@ Données : `~/.local/share/crypto-tracker/`
 
 ## Hub Sécurité @GEST_VERSION@
 
-**Flatpak uniquement** — dépôt public : [Gest_Linux_Pro](https://github.com/Mr-Aurevo-X/Hub-Securite/releases/tag/v@GEST_VERSION@)
+**Flatpak uniquement** — dépôt public : [Hub-Securite](https://github.com/Mr-Aurevo-X/Hub-Securite/releases/tag/v@GEST_VERSION@)
 
 ```bash
 cd ~
@@ -58,7 +58,7 @@ Retirer une ancienne native CachyOS : `bash ~/.local/share/hub-securite/uninstal
 
 - **Copyright © 2026 Mr-Aurevo-X.** Code sous GPL-3.0-or-later.
 - **CGU :** logiciel « en l’état » ; vous êtes responsable des actions système (pkexec, services, pare-feu, clichés, paquets). Redistribution sous GPL.
-- **RGPD :** aucune collecte par Mr-Aurevo-X. Fichiers locaux `~/.config/hub-securite/`, `~/.local/share/hub-securite/`. MAJ GitHub (`Gest_Linux_Pro/releases`) désactivable.
+- **RGPD :** aucune collecte par Mr-Aurevo-X. Fichiers locaux `~/.config/hub-securite/`, `~/.local/share/hub-securite/`. MAJ GitHub (`Hub-Securite/releases`) désactivable.
 - Texte complet : [`LEGAL-Hub-Securite.md`](https://github.com/Mr-Aurevo-X/linux-releases/blob/main/LEGAL-Hub-Securite.md).
 
 © 2026 Mr-Aurevo-X. Crypto Tracker : propriétaire. Hub Sécurité : GPL-3.0-or-later.

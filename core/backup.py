@@ -220,8 +220,8 @@ def create_snapshot(
     if shutil.which("pkexec") is None:
         raise BackupError("pkexec introuvable (installez policykit)")
 
-    comment = (comments or "Gest_Linux_Pro").strip()[:200]
-    comment = re.sub(r"[^\w\s\-.:@/]+", "", comment) or "Gest_Linux_Pro"
+    comment = (comments or "Hub Sécurité").strip()[:200]
+    comment = re.sub(r"[^\w\s\-.:@/]+", "", comment) or "Hub Sécurité"
 
     cmd = ["pkexec", "timeshift", "--create", "--comments", comment]
     try:

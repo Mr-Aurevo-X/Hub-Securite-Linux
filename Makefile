@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Hub Sécurité - empaquetage
-APP_NAME := Gest_Linux_Pro
+APP_NAME := Hub-Securite
 VERSION  := $(shell tr -d '[:space:]' < VERSION 2>/dev/null || echo 1.0.0)
 DIST_DIR := dist
 TARBALL  := $(DIST_DIR)/$(APP_NAME)-$(VERSION).tar.gz
