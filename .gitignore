@@ -48,3 +48,6 @@ graphify-out/.graphify_*
 graphify-out/.vocab.txt
 graphify-out/[0-9][0-9][0-9][0-9]-*/
 dist/release-*/
+
+# Local working files (graphify cache, planning notes): never versioned
+docs/superpowers/
