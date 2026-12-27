@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Publie le .flatpak Gest sur Mr-Aurevo-X/Hub-Securite (tag vX.Y.Z).
+# Publie le .flatpak sur Mr-Aurevo-X/Hub-Securite-Linux (tag vX.Y.Z).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

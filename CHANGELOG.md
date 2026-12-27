@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Update check: keeps working after the repository moves from `Mr-Aurevo-X` to `MrAurevo`. Links under these two owners only are accepted, and the redirect GitHub sends after the move is followed.
+- Update check: refuses addresses that climb out of the repository with `..`.
+- Theme: chrome button and scrollbar colours also work on GTK older than 4.16 (Ubuntu 24.04).
+- Removed the old tarball update channel and its packaging files: the app never used them and their repository no longer exists.
+- Removed the code of old pages (cleaner, packages, processes, services…) that this app never shows.
+
 ## 1.3.7 — 2026-12-13
 
 - Hardening: new **Undo** button for the `~/.ssh` and home-folder actions. It is greyed out when there is nothing to undo, and shows the permissions it will put back before asking for confirmation.

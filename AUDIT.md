@@ -125,12 +125,9 @@ refusé sur Flathub) → archive PyPI 7.2.2 épinglée par sha256, build hors li
   - Gouverneur CPU : `pkexec python3 -c <code>` avec valeur en liste blanche. **Pas de confirmation**, et polkit affiche « python3 » à l'utilisateur, ce qui est peu parlant.
   - Durcissement : `pkexec chmod` (seulement si le chmod normal échoue).
   - FileGuard : `pkexec chmod 0400`, `pkexec chattr +i` (fichier résolu sous `$HOME` uniquement).
-- **Code mort privilégié** : ~1 500 lignes de `ui/main_window.py` héritées de Gest_Linux_Pro
-  (nettoyeur, désinstallation de paquets, restauration/suppression de snapshots, kill/renice
-  de processus, services, MAJ paquets via pkexec) et `core/{cleaner,packages,snapper,timers,backup,process,services,fleet}`.
-  Inatteignables aujourd'hui (`coerce_page` ramène toute page inconnue sur l'Audit),
-  mais `main_window` importe encore `ui.pages.machine/fleet/timers/disk_usage/sessions`
-  qui **n'existent pas**. À supprimer (gros diff, non fait ici).
+- **Code mort privilégié** : 80 méthodes de `ui/main_window.py` héritées de Gest_Linux_Pro (nettoyeur, paquets,
+  snapshots, processus, services, réseau…), jamais atteignables, **supprimées le 2026-12-27** (2 461 → 817 lignes).
+  Restent dans `core/` les modules qu'elles appelaient, dont certains ne servent plus qu'à leurs tests.
 - **Réseau** : sans opt-in, plus aucun appel réseau de l'app au démarrage. Restent :
   la vérif. MAJ opt-in (`api.github.com` uniquement, HTTPS forcé, hôtes en liste blanche),
   et `checkupdates` (Audit → Scanner, RepoRadar → Analyser) qui contacte les miroirs Arch (documenté dans PRIVACY.md). La description GitHub
@@ -145,16 +142,13 @@ refusé sur Flathub) → archive PyPI 7.2.2 épinglée par sha256, build hors li
   `NOTICE`, badge du README). **Reste sur GitHub (non modifié, consigne)** : le topic
   `polyform-noncommercial` contredit la licence ; à retirer à la main.
 - `Makefile` / tarball / `MANIFEST` : nommés `Gest_Linux_Pro` (copie de l'ancien projet).
-- `packaging/public-readme-{flatpak,native}.md.in` : contenu de **Crypto Tracker** (CoinGecko, `crypto-tracker/`).
-- `packaging/sync-public-readmes.sh` : pousse `LEGAL-Hub-Securite.md` vers `linux-releases`
-  (dépôt inexistant) et `linux-flatpak-releases` (fichier absent là-bas) → script obsolète.
+- `packaging/public-readme-{flatpak,native}.md.in` (contenu de Crypto Tracker) et `packaging/sync-public-readmes.sh`
+  (visait un dépôt qui n'existe plus) : **supprimés le 2026-12-27**.
 - `docs/superpowers/*` : plans de « Gest v2 », pas de ce hub.
 
 ### Chemins de release non-Flatpak (signalés, non développés — releases = Flatpak uniquement)
 - `make dist` (tarball source), `make deb` + `packaging/build-deb.sh`.
-- `core/updater.py` : canal « native » (`Mr-Aurevo-X/linux-releases`, inexistant ;
-  `install_native_tarball` lance `install.sh` d'une archive). `update_channel()` renvoie
-  toujours `flatpak`, donc code mort — à supprimer.
+- `core/updater.py` : canal « native » (archive `.tar.gz`), code mort, **supprimé le 2026-12-27**.
 - `install.sh` / `INSTALLER-RACCOURCI.sh` : installation native en `~/.local` (dev local).
 
 ## 7. Reste à faire / questions produit
@@ -165,7 +159,7 @@ refusé sur Flathub) → archive PyPI 7.2.2 épinglée par sha256, build hors li
 4. Prefs existantes : `save_settings` écrit tous les défauts ; les utilisateurs actuels ont donc
    probablement `"auto_update_on_startup": true` enregistré sans l'avoir choisi. Conformément à la
    consigne, seules les prefs **sans** la clé passent à « désactivé ». Migrer aussi les autres ?
-5. Supprimer le code mort Gest_Linux_Pro (§5) et le canal natif de l'updater.
+5. ~~Supprimer le code mort Gest_Linux_Pro (§5) et le canal natif de l'updater~~ : fait le 2026-12-27.
 6. FileGuard : un fichier devenu illisible est signalé « disparu » ; limite silencieuse de 400 fichiers par chemin.
 7. Scan de secrets : les dossiers cachés (`~/.aws`, `~/.config`, …) restent exclus — choix de performance à confirmer.
    Le contrôle « secrets » de l'audit s'arrête aux **400 premiers fichiers texte** dans l'ordre du
@@ -173,7 +167,7 @@ refusé sur Flathub) → archive PyPI 7.2.2 épinglée par sha256, build hors li
    donc le reste du dossier personnel n'est jamais lu (constaté : même résultat avant/après la branche).
    Il faudrait prioriser les emplacements probables ou parcourir en largeur.
 8. RepoRadar : tout hôte hors liste blanche est « warn » (57/59 miroirs Arch officiels sur cette machine) ; pré-remplir les miroirs officiels ?
-9. Renommer `Gest_Linux_Pro` (Makefile, MANIFEST), corriger/supprimer les modèles README publics et `sync-public-readmes.sh`, retirer le topic `polyform-noncommercial`, aligner la description GitHub (« 100% local »).
+9. Renommer `Gest_Linux_Pro` (Makefile, MANIFEST), retirer le topic `polyform-noncommercial`, aligner la description GitHub (« 100% local »).
 10. Ruff : 74 avertissements de style préexistants (aucun nouveau).
 11. Bundle de test installé (`flatpak install --user --reinstall`, d’abord en runtime 49) et lancé par un vrai
     `flatpak run` depuis le raccourci du Bureau : l'app démarre avec les permissions réduites.
