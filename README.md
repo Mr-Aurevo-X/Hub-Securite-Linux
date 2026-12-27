@@ -2,7 +2,7 @@
 
 A local security toolbox for Linux: a heuristic audit of your system, guided hardening, file integrity checks (FileGuard), certificates, package sources (RepoRadar), a secret scan and a permissions check. Local-first: everything runs on your computer, with a confirmation before anything changes.
 
-[![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/Hub-Securite-Linux?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/MrAurevo/Hub-Securite-Linux?style=flat-square&label=&color=e53935)](https://github.com/MrAurevo/Hub-Securite-Linux/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Linux (Flatpak)](https://img.shields.io/badge/platform-Linux%20(Flatpak)-informational?style=flat-square)
 
@@ -36,11 +36,11 @@ Supported distributions: Arch / CachyOS (pacman), Debian / Ubuntu / Mint (apt), 
 
 ## Install (Flatpak)
 
-Get the latest version from [Releases](https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/latest). Flatpak is the only published format. You need [Flatpak](https://flatpak.org/setup/) and the Flathub remote: the GNOME runtime is installed from Flathub the first time.
+Get the latest version from [Releases](https://github.com/MrAurevo/Hub-Securite-Linux/releases/latest). Flatpak is the only published format. You need [Flatpak](https://flatpak.org/setup/) and the Flathub remote: the GNOME runtime is installed from Flathub the first time.
 
 ```bash
 wget --no-continue -O org.mraurevox.HubSecurite.flatpak \
-  https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/latest/download/org.mraurevox.HubSecurite.flatpak
+  https://github.com/MrAurevo/Hub-Securite-Linux/releases/latest/download/org.mraurevox.HubSecurite.flatpak
 sha256sum org.mraurevox.HubSecurite.flatpak   # compare with the SHA-256 shown on the release page
 flatpak install --user -y --reinstall ./org.mraurevox.HubSecurite.flatpak
 flatpak run org.mraurevox.HubSecurite
@@ -50,7 +50,7 @@ Optional menu shortcut:
 
 ```bash
 wget --no-continue -O INSTALLER-RACCOURCI-FLATPAK.sh \
-  https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/latest/download/INSTALLER-RACCOURCI-FLATPAK.sh
+  https://github.com/MrAurevo/Hub-Securite-Linux/releases/latest/download/INSTALLER-RACCOURCI-FLATPAK.sh
 bash ./INSTALLER-RACCOURCI-FLATPAK.sh
 ```
 
@@ -91,7 +91,7 @@ flatpak install --user -y --reinstall dist/org.mraurevox.HubSecurite.flatpak
 
 ## Support the project
 
-If the app saves you time, you can support the author: https://github.com/Mr-Aurevo-X#user-content-support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
+If the app saves you time, you can support the author: https://mraurevo.com/#support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
 
 ## Security
 
@@ -111,4 +111,4 @@ Copyright © 2026 Mr-Aurevo-X
 
 ---
 
-https://mr-aurevo-x.github.io
+https://mraurevo.com
