@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.3.8 — 2026-12-27
 
+- The interface and the legal texts are now complete in English.
+- The title bar shows the app name and its version. The author is displayed as Mr-Aurevo.
+- The update button uses an icon that every theme has.
 - Update check: keeps working after the repository moves from `Mr-Aurevo-X` to `MrAurevo`. Links under these two owners only are accepted, and the redirect GitHub sends after the move is followed.
 - Update check: refuses addresses that climb out of the repository with `..`.
 - Theme: chrome button and scrollbar colours also work on GTK older than 4.16 (Ubuntu 24.04).
