@@ -8,6 +8,14 @@ A local security toolbox for Linux: a heuristic audit of your system, guided har
 
 > **Work in progress**: the app is still in development.
 
+![Hub Sécurité: audit page](docs/screenshots/audit.png)
+
+*Audit page. Example screenshot: all the data shown is made up, nothing in it is real.*
+
+![Hub Sécurité: hardening page](docs/screenshots/hardening.png)
+
+*Hardening page. Example screenshot: all the data shown is made up, nothing in it is real.*
+
 ## Features
 
 - **Audit**: a read-only scan of your system (firewall, listening ports and outbound connections, SSH server, SUID files, cron, startup entries, accounts and sudo, removable drives, AppArmor / SELinux, fail2ban, failed logins, pending updates, sensitive permissions, secrets in your home folder) with findings, a score and an HTML report.
