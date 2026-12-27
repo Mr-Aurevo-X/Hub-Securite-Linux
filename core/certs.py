@@ -248,7 +248,7 @@ th{{background:#2a2a2a}}
 <tr><th>subject</th><th>issuer</th><th>notAfter</th><th>days</th><th>severity</th><th>path</th></tr>
 {table}
 </table>
-<p class="meta">Hub Sécurité {version} — © 2026 Mr-Aurevo-X — GPL-3.0-or-later</p>
+<p class="meta">Hub Sécurité {version} — © 2026 Mr-Aurevo — GPL-3.0-or-later</p>
 </body></html>
 """
 

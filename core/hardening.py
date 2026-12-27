@@ -10,6 +10,7 @@ from typing import Any
 
 from core import audit, executil, file_permissions, firewall, i18n
 from core.paths import config_dir
+from core.i18n import t
 
 ACTION_IDS = ("firewall_enable", "chmod_ssh", "chmod_home")
 UNDOABLE_IDS = ("chmod_ssh", "chmod_home")
@@ -137,7 +138,7 @@ def _chmod_path(path: Path, mode: int, changes: list[dict[str, Any]] | None = No
     ``~/.ssh/id_rsa -> /etc/passwd`` must never reach it.
     """
     if path.is_symlink():
-        raise HardeningError(f"lien symbolique refusé : {path}")
+        raise HardeningError(t("hard_err_symlink", path=path))
     before = path.lstat().st_mode & 0o7777
     if before == mode:
         return
@@ -226,14 +227,14 @@ def undo_last(action_id: str) -> dict[str, Any]:
     rows = load_journal()
     entry = _undo_entry(rows, ident)
     if entry is None:
-        raise HardeningError(f"rien à annuler : {ident}")
+        raise HardeningError(t("hard_err_nothing", id=ident))
     restored: list[dict[str, Any]] = []
     try:
         for change in reversed(entry["changes"]):
             path = Path(str(change.get("path") or ""))
             before = int(change.get("before"))
             if not path.is_absolute() or not 0 <= before <= 0o7777:
-                raise HardeningError(f"entrée de journal invalide : {change!r}")
+                raise HardeningError(t("hard_err_journal", entry=change))
             _chmod_path(path, before, restored)
     except (executil.ExecError, OSError, ValueError, TypeError) as exc:
         append_journal(f"undo_{ident}", ok=False, detail=str(exc), changes=restored)

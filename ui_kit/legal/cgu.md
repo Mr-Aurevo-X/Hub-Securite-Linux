@@ -1,12 +1,12 @@
 # Conditions d'utilisation — Hub Sécurité
 
-Éditeur : Mr-Aurevo-X  
+Éditeur : Mr-Aurevo  
 Produit : **Hub Sécurité**  
 Licence : GNU GPL-3.0-or-later
 
 ## 1. Objet
 
-Hub Sécurité est une application de bureau Linux (GTK 4 / libadwaita). **Local-first** : pas de télémétrie. Une lecture GitHub (versions) peut partir au démarrage si l'option Préférences est activée (défaut : oui). L'audit peut interroger les miroirs de paquets — voir RGPD.
+Hub Sécurité est une application de bureau Linux (GTK 4 / libadwaita). **Local-first** : pas de télémétrie. Une lecture GitHub (versions) ne part au démarrage que si vous cochez l'option dans les Préférences (défaut : non). L'audit peut interroger les miroirs de paquets — voir RGPD.
 
 ## 2. Licence
 

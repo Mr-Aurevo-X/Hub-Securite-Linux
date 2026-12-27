@@ -1,7 +1,7 @@
 <!-- lang:fr -->
 # Mentions légales — Hub Sécurité
 
-**Copyright © 2026 Mr-Aurevo-X.**
+**Copyright © 2026 Mr-Aurevo.**
 
 Le code source est un logiciel libre sous licence [GPL-3.0-or-later](LICENSE) (résumé en français : [LICENSE.fr.md](LICENSE.fr.md)). Nom, marques et icônes : [TRADEMARK.md](TRADEMARK.md). Composants tiers : [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -18,7 +18,7 @@ Textes complets (en anglais) : [TERMS.md](TERMS.md), [PRIVACY.md](PRIVACY.md), [
 
 ## Vie privée (RGPD)
 
-Mr-Aurevo-X **ne collecte aucune donnée personnelle**. Pas de compte, pas de télémétrie, pas de publicité, pas de revente.
+Mr-Aurevo **ne collecte aucune donnée personnelle**. Pas de compte, pas de télémétrie, pas de publicité, pas de revente.
 
 - Stockage local : `~/.config/Mr-Aurevo-X/hubs/securite/`
 - **Vérif. versions au démarrage** (Préférences, **désactivée par défaut**, à activer soi-même ; aucun appel réseau au démarrage sinon) : GET `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases` (lecture seule). GitHub peut voir IP / User-Agent selon **sa** politique.
@@ -32,7 +32,7 @@ Contact : dépôt `Mr-Aurevo-X/Hub-Securite-Linux`.
 <!-- lang:en -->
 # Legal notice — Hub Sécurité
 
-**Copyright © 2026 Mr-Aurevo-X.**
+**Copyright © 2026 Mr-Aurevo.**
 
 Source code is free software under [GPL-3.0-or-later](LICENSE). Name, marks and icons: [TRADEMARK.md](TRADEMARK.md). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -49,7 +49,7 @@ Full texts: [TERMS.md](TERMS.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURI
 
 ## Privacy (GDPR)
 
-Mr-Aurevo-X **collects no personal data**. No account, no telemetry, no ads, no resale.
+Mr-Aurevo **collects no personal data**. No account, no telemetry, no ads, no resale.
 
 - Local storage: `~/.config/Mr-Aurevo-X/hubs/securite/`
 - **Startup version check** (Preferences, **off by default**, opt-in; no network call at startup otherwise): GET `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases` (read-only). GitHub may see IP / User-Agent under **its** policy.

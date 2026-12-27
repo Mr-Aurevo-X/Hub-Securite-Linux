@@ -8,6 +8,8 @@ import stat
 from pathlib import Path
 from typing import Any
 
+from core.i18n import t
+
 
 def _mode(path: Path) -> int:
     return path.stat().st_mode & 0o777
@@ -24,7 +26,7 @@ def _check_path(path: Path, *, max_mode: int, label: str) -> dict[str, Any] | No
         "mode": oct(mode),
         "status": "warn",
         "label": label,
-        "detail": f"attendu ≤ {oct(max_mode)}",
+        "detail": t("perm_expected", mode=oct(max_mode)),
     }
 
 
@@ -67,7 +69,7 @@ def scan_sensitive() -> list[dict[str, Any]]:
                             "mode": oct(_mode(env_path)),
                             "status": "warn",
                             "label": ".env world-readable",
-                            "detail": "lecture autre",
+                            "detail": t("perm_other_read"),
                         }
                     )
                 if len([c for c in checks if c.get("label") == ".env world-readable"]) >= 8:

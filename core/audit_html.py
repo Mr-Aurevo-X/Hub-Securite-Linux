@@ -89,7 +89,7 @@ th{{background:#2a2a2a}}
 <tr><th>phase</th><th>id</th><th>severity</th><th>label</th></tr>
 {table}
 </table>
-<p class="meta">Hub Sécurité {version} — © 2026 Mr-Aurevo-X — GPL-3.0-or-later</p>
+<p class="meta">Hub Sécurité {version} — © 2026 Mr-Aurevo — GPL-3.0-or-later</p>
 </body></html>
 """
 

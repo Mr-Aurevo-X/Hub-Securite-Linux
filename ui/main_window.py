@@ -645,7 +645,7 @@ class MainWindow(Adw.ApplicationWindow):
         def done(result: Any, error: BaseException | None) -> None:
             self._process_spinner.set_visible(False)
             if error is not None:
-                show_toast(self._toast_overlay, f"Processus: {error}")
+                show_toast(self._toast_overlay, i18n.t("process_error_short", detail=error))
                 return
             self._process_data_cache = list(result or [])
             self._render_processes(self._process_data_cache)
@@ -672,22 +672,27 @@ class MainWindow(Adw.ApplicationWindow):
             pid = int(item["pid"])
             title = f"{item['name']}  ·  PID {pid}"
             subtitle = (
-                f"CPU {item['cpu']:.1f}%  ·  RAM {item['ram_mib']:.1f} Mio  ·  "
-                f"{item['user']}  ·  {item['status']}"
+                i18n.t(
+                    "process_cpu_ram_line",
+                    cpu=item['cpu'],
+                    ram=item['ram_mib'],
+                    user=item['user'],
+                    status=item['status'],
+                )
             )
             row = self._process_rows.get(pid)
             if row is None:
                 row = ActionListRow(
                     title,
                     subtitle,
-                    button_label="Terminer",
+                    button_label=i18n.t("process_terminate"),
                     on_clicked=lambda p=pid: self._confirm_kill(p),
                 )
                 row.set_activatable(True)
                 row.connect("activated", lambda *_a, p=pid: self._show_process_detail(p))
                 details_btn = Gtk.Button.new_from_icon_name("dialog-information-symbolic")
                 details_btn.set_valign(Gtk.Align.CENTER)
-                details_btn.set_tooltip_text("Détails")
+                details_btn.set_tooltip_text(i18n.t("process_details"))
                 details_btn.connect("clicked", lambda *_a, p=pid: self._show_process_detail(p))
                 row.add_suffix(details_btn)
                 self._process_rows[pid] = row
@@ -715,25 +720,29 @@ class MainWindow(Adw.ApplicationWindow):
         parent = info.get("parent")
         children = info.get("children") or []
         parent_txt = (
-            f"{parent.get('name')} (PID {parent.get('pid')})" if parent else "aucun"
+            f"{parent.get('name')} (PID {parent.get('pid')})" if parent else i18n.t("process_none")
         )
         children_txt = (
             ", ".join(f"{c.get('name')} ({c.get('pid')})" for c in children[:12])
             if children
-            else "aucun"
+            else i18n.t("process_none")
         )
         if len(children) > 12:
             children_txt += f" … (+{len(children) - 12})"
 
-        body = (
-            f"Commande: {info.get('cmdline')}\n"
-            f"CWD: {info.get('cwd')}\n"
-            f"Utilisateur: {info.get('user')} · État: {info.get('status')}\n"
-            f"Nice: {info.get('nice')} · Threads: {info.get('num_threads')}\n"
-            f"Fichiers ouverts: {info.get('open_files')}\n"
-            f"CPU: {info.get('cpu')}% · RAM: {info.get('ram_mib')} Mio\n"
-            f"Parent: {parent_txt}\n"
-            f"Enfants: {children_txt}"
+        body = i18n.t(
+            "process_detail_body",
+            cmd=info.get("cmdline"),
+            cwd=info.get("cwd"),
+            user=info.get("user"),
+            status=info.get("status"),
+            nice=info.get("nice"),
+            threads=info.get("num_threads"),
+            files=info.get("open_files"),
+            cpu=info.get("cpu"),
+            ram=info.get("ram_mib"),
+            parent=parent_txt,
+            children=children_txt,
         )
         extra = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         extra.set_halign(Gtk.Align.CENTER)
@@ -746,7 +755,7 @@ class MainWindow(Adw.ApplicationWindow):
             page_increment=5,
         )
         nice_spin = Gtk.SpinButton(adjustment=adj, climb_rate=1, digits=0)
-        apply_nice = Gtk.Button(label="Appliquer nice")
+        apply_nice = Gtk.Button(label=i18n.t("process_apply_nice"))
         apply_nice.add_css_class("suggested-action")
 
         def on_renice(*_a: object) -> None:
@@ -761,7 +770,7 @@ class MainWindow(Adw.ApplicationWindow):
                 if error is not None:
                     show_toast(self._toast_overlay, str(error))
                     return
-                show_toast(self._toast_overlay, f"Nice {value} appliqué au PID {pid}")
+                show_toast(self._toast_overlay, i18n.t("process_nice_applied", value=value, pid=pid))
                 dialog.close()
                 self._refresh_processes()
 
@@ -778,7 +787,7 @@ class MainWindow(Adw.ApplicationWindow):
             extra_child=extra,
         )
 
-        dialog.add_response("close", "Fermer")
+        dialog.add_response("close", i18n.t("process_close"))
         dialog.add_response("term", "SIGTERM")
         dialog.add_response("kill", "SIGKILL")
         dialog.set_response_appearance("term", response_appearance("SUGGESTED"))
@@ -798,9 +807,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _confirm_kill(self, pid: int) -> None:
         confirm_dialog(
             self,
-            "Terminer le processus ?",
-            f"Envoyer SIGTERM au PID {pid} ?",
-            confirm_label="Terminer",
+            i18n.t("process_confirm_title"),
+            i18n.t("process_confirm_body", pid=pid),
+            confirm_label=i18n.t("process_terminate"),
             on_confirm=lambda: self._do_kill(pid, signal.SIGTERM),
         )
 
@@ -815,7 +824,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Signal envoyé au PID {pid}")
+            show_toast(self._toast_overlay, i18n.t("process_signal_sent", pid=pid))
             self._refresh_processes()
 
         run_in_thread(work, done)
@@ -858,9 +867,9 @@ class MainWindow(Adw.ApplicationWindow):
             hay = f"{item['name']} {item.get('description', '')}".lower()
             if needle and needle not in hay:
                 continue
-            state = "actif" if item.get("is_active") else "inactif"
+            state = i18n.t("svc_state_active") if item.get("is_active") else i18n.t("svc_state_inactive")
             enabled = item.get("enabled", "unknown")
-            desc = (item.get("description") or "").strip() or "Sans description"
+            desc = (item.get("description") or "").strip() or i18n.t("svc_no_description")
             title = item["short_name"]
             subtitle = f"{desc}\n{state} · {item.get('sub', '')} · {enabled}"
             row = Adw.ActionRow()
@@ -899,8 +908,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _service_action(self, unit: str, action: str) -> None:
         confirm_dialog(
             self,
-            f"{action.capitalize()} le service ?",
-            f"Exécuter: pkexec systemctl {action} {unit}",
+            i18n.t("svc_confirm_title", action=action.capitalize()),
+            i18n.t("svc_confirm_body", action=action, unit=unit),
             confirm_label=action.capitalize(),
             destructive=action in {"stop", "disable"},
             on_confirm=lambda: self._do_service_action(unit, action),
@@ -908,7 +917,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _do_service_action(self, unit: str, action: str) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, f"{action} en cours…", timeout=2)
+        show_toast(self._toast_overlay, i18n.t("svc_running", action=action), timeout=2)
 
         def work() -> dict[str, Any]:
             return services.toggle_service(unit, action)
@@ -940,7 +949,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self._set_busy(False)
             self._cleaner_spinner.set_visible(False)
             if error is not None:
-                show_toast(self._toast_overlay, f"Nettoyage: {error}")
+                show_toast(self._toast_overlay, i18n.t("clean_error", detail=error))
                 return
             self._clear_listbox(self._cleaner_list)
             self._cleaner_checks.clear()
@@ -951,33 +960,33 @@ class MainWindow(Adw.ApplicationWindow):
                 row.set_title(item["label"])
                 paths = ", ".join(item.get("paths") or []) or "—"
                 root_tag = " · root" if item.get("requires_root") else ""
-                row.set_subtitle(f"{item.get('size_mib', 0):.2f} Mio · {paths}{root_tag}")
+                row.set_subtitle(i18n.t("clean_row", size=item.get('size_mib', 0), paths=paths, tag=root_tag))
                 check = Gtk.CheckButton()
                 check.set_active(item.get("size_mib", 0) > 0)
                 check.set_valign(Gtk.Align.CENTER)
                 row.add_prefix(check)
                 self._cleaner_checks[item["id"]] = check
                 self._cleaner_list.append(row)
-            self._cleaner_total.set_text(i18n.t("reclaimable", size=f"{total:.2f} Mio"))
+            self._cleaner_total.set_text(i18n.t("reclaimable", size=f"{total:.2f} {i18n.t('unit_mib')}"))
 
         run_in_thread(work, done)
 
     def _confirm_clean(self) -> None:
         selected = [key for key, check in self._cleaner_checks.items() if check.get_active()]
         if not selected:
-            show_toast(self._toast_overlay, "Aucune cible sélectionnée")
+            show_toast(self._toast_overlay, i18n.t("clean_none"))
             return
         confirm_dialog(
             self,
-            "Lancer le nettoyage ?",
-            "Les fichiers sélectionnés seront supprimés. Les actions root utilisent pkexec.",
-            confirm_label="Nettoyer",
+            i18n.t("clean_confirm_title"),
+            i18n.t("clean_confirm_body"),
+            confirm_label=i18n.t("clean_confirm"),
             on_confirm=lambda: self._do_clean(selected),
         )
 
     def _do_clean(self, targets: list[str]) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, "Nettoyage en cours…", timeout=4)
+        show_toast(self._toast_overlay, i18n.t("clean_running"), timeout=4)
 
         def work() -> dict[str, Any]:
             return cleaner.clean(targets)
@@ -988,7 +997,7 @@ class MainWindow(Adw.ApplicationWindow):
                 show_toast(self._toast_overlay, str(error))
                 return
             freed = result.get("freed_mib", 0) if isinstance(result, dict) else 0
-            show_toast(self._toast_overlay, f"Nettoyage terminé — {freed:.2f} Mio libérés")
+            show_toast(self._toast_overlay, i18n.t("clean_done_mib", freed=freed))
             self._refresh_cleaner()
 
         run_in_thread(work, done)
@@ -1010,8 +1019,8 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _refresh_packages(self, *, show_spinner: bool = False) -> None:
         avail = packages.available_managers()
-        present = ", ".join(name for name, ok in avail.items() if ok) or "aucun"
-        self._managers_label.set_text(f"Gestionnaires détectés: {present}")
+        present = ", ".join(name for name, ok in avail.items() if ok) or i18n.t("process_none")
+        self._managers_label.set_text(i18n.t("pkg_managers_detected", managers=present))
         if show_spinner:
             self._package_spinner.set_visible(True)
 
@@ -1021,7 +1030,7 @@ class MainWindow(Adw.ApplicationWindow):
         def done(result: Any, error: BaseException | None) -> None:
             self._package_spinner.set_visible(False)
             if error is not None:
-                show_toast(self._toast_overlay, f"Paquets: {error}")
+                show_toast(self._toast_overlay, i18n.t("pkg_error", detail=error))
                 return
             self._package_data_cache = list(result or [])
             self._render_packages(self._package_data_cache)
@@ -1050,7 +1059,7 @@ class MainWindow(Adw.ApplicationWindow):
             row = ActionListRow(
                 title,
                 subtitle,
-                button_label="Désinstaller",
+                button_label=i18n.t("pkg_uninstall"),
                 on_clicked=lambda m=mgr, i=pkg_id: self._confirm_uninstall(m, i),
             )
             row.set_busy(self._busy_ops > 0)
@@ -1070,7 +1079,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _confirm_apply_updates(self) -> None:
         labels = packages.host_manager_labels()
-        managers = ", ".join(labels) if labels else "aucun"
+        managers = ", ".join(labels) if labels else i18n.t("process_none")
         extra = (
             i18n.t("pkg_apply_snapshot")
             if backup.is_available()
@@ -1105,7 +1114,7 @@ class MainWindow(Adw.ApplicationWindow):
         show_toast(self._toast_overlay, i18n.t("pkg_snapshot_creating"), timeout=5)
 
         def work() -> dict[str, Any]:
-            return backup.create_snapshot("Hub Sécurité: avant MAJ paquets")
+            return backup.create_snapshot(i18n.t("pkg_snapshot_comment"))
 
         def done(result: Any, error: BaseException | None) -> None:
             self._pkg_terminal_open = False
@@ -1193,9 +1202,9 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            text = (result or {}).get("text") or "(vide)"
+            text = (result or {}).get("text") or i18n.t("pkg_permissions_empty")
             dialog = make_message_dialog(self, f"Permissions — {app_id}", text[:4000])
-            dialog.add_response("close", "Fermer")
+            dialog.add_response("close", i18n.t("process_close"))
             dialog.set_default_response("close")
             dialog.set_close_response("close")
             dialog.present(self)
@@ -1205,15 +1214,15 @@ class MainWindow(Adw.ApplicationWindow):
     def _confirm_uninstall(self, manager: str, pkg_id: str) -> None:
         confirm_dialog(
             self,
-            "Désinstaller le paquet ?",
+            i18n.t("pkg_uninstall_title"),
             f"{manager}: {pkg_id}",
-            confirm_label="Désinstaller",
+            confirm_label=i18n.t("pkg_uninstall"),
             on_confirm=lambda: self._do_uninstall(manager, pkg_id),
         )
 
     def _do_uninstall(self, manager: str, pkg_id: str) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, f"Désinstallation de {pkg_id}…", timeout=3)
+        show_toast(self._toast_overlay, i18n.t("pkg_uninstalling", pkg=pkg_id), timeout=3)
 
         def work() -> dict[str, Any]:
             return packages.uninstall_package(manager, pkg_id)
@@ -1223,7 +1232,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Désinstallé: {pkg_id}")
+            show_toast(self._toast_overlay, i18n.t("pkg_uninstalled", pkg=pkg_id))
             self._refresh_packages()
 
         run_in_thread(work, done)
@@ -1249,7 +1258,7 @@ class MainWindow(Adw.ApplicationWindow):
         if privileged:
             show_toast(
                 self._toast_overlay,
-                "Lecture du journal système (demande de mot de passe admin)…",
+                i18n.t("logs_reading_admin"),
                 timeout=4,
             )
         priority = self._logs_priority
@@ -1264,9 +1273,9 @@ class MainWindow(Adw.ApplicationWindow):
             self._logs_spinner.set_visible(False)
             buf = self._logs_view.get_buffer()
             if error is not None:
-                show_toast(self._toast_overlay, f"Journaux: {error}")
+                show_toast(self._toast_overlay, i18n.t("logs_error", detail=error))
                 buf.set_text(str(error))
-                self._logs_status.set_text("Erreur de lecture")
+                self._logs_status.set_text(i18n.t("logs_status_error"))
                 return
             text = result.get("text", "") if isinstance(result, dict) else ""
             message = str(result.get("message") or "").strip() if isinstance(result, dict) else ""
@@ -1276,12 +1285,12 @@ class MainWindow(Adw.ApplicationWindow):
             buf.set_text(text)
             count = result.get("line_count", 0) if isinstance(result, dict) else 0
             source = str(result.get("source") or "").strip() if isinstance(result, dict) else ""
-            status_bits = [f"{count} lignes", priority]
+            status_bits = [i18n.t("logs_status_lines", count=count), priority]
             if source:
                 status_bits.append(source)
             if message:
                 status_bits.append(message)
-            status_bits.append(f"actualisé {time.strftime('%H:%M:%S')}")
+            status_bits.append(i18n.t("logs_status_refreshed", time=time.strftime('%H:%M:%S')))
             self._logs_status.set_text(" · ".join(status_bits))
             end = buf.get_end_iter()
             self._logs_view.scroll_to_iter(end, 0.0, False, 0.0, 0.0)
@@ -1291,7 +1300,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _export_logs(self) -> None:
         text = self._logs_text_cache
         if not text.strip():
-            show_toast(self._toast_overlay, "Aucun journal à exporter")
+            show_toast(self._toast_overlay, i18n.t("logs_no_export"))
             return
         stamp = time.strftime("%Y%m%d-%H%M%S")
         default = Path.home() / "Documents" / f"hub-securite-journal-{stamp}.txt"
@@ -1303,7 +1312,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Exporté: {result}")
+            show_toast(self._toast_overlay, i18n.t("logs_exported", path=result))
 
         run_in_thread(work, done)
 
@@ -1317,14 +1326,14 @@ class MainWindow(Adw.ApplicationWindow):
         def done(result: Any, error: BaseException | None) -> None:
             self._autostart_spinner.set_visible(False)
             if error is not None:
-                show_toast(self._toast_overlay, f"Démarrage: {error}")
+                show_toast(self._toast_overlay, i18n.t("autostart_error", detail=error))
                 return
             self._clear_listbox(self._autostart_list)
             for item in result or []:
                 kind = item.get("kind")
                 title = str(item.get("name") or item.get("id"))
                 desc = str(item.get("description") or "")
-                kind_lbl = "Desktop" if kind == "desktop" else "Service utilisateur"
+                kind_lbl = "Desktop" if kind == "desktop" else i18n.t("autostart_kind_user")
                 row = Adw.ActionRow()
                 row.set_title(title)
                 row.set_subtitle(f"{kind_lbl} · {desc}".strip(" ·"))
@@ -1369,7 +1378,7 @@ class MainWindow(Adw.ApplicationWindow):
                 return
             show_toast(
                 self._toast_overlay,
-                f"{'Activé' if enabled else 'Désactivé'}: {ident}",
+                i18n.t("autostart_enabled" if enabled else "autostart_disabled", id=ident),
             )
 
         run_in_thread(work, done)
@@ -1395,7 +1404,7 @@ class MainWindow(Adw.ApplicationWindow):
                 show_toast(self._toast_overlay, str(error))
                 self._refresh_network()
                 return
-            show_toast(self._toast_overlay, f"Wi-Fi {'activé' if enabled else 'désactivé'}")
+            show_toast(self._toast_overlay, i18n.t("wifi_enabled" if enabled else "wifi_disabled"))
             self._refresh_network()
 
         run_in_thread(work, done)
@@ -1415,7 +1424,7 @@ class MainWindow(Adw.ApplicationWindow):
                 show_toast(self._toast_overlay, str(error))
                 self._refresh_network()
                 return
-            show_toast(self._toast_overlay, f"Bluetooth {'activé' if powered else 'désactivé'}")
+            show_toast(self._toast_overlay, i18n.t("bt_enabled" if powered else "bt_disabled"))
             self._refresh_network()
 
         run_in_thread(work, done)
@@ -1433,7 +1442,7 @@ class MainWindow(Adw.ApplicationWindow):
         def done(result: Any, error: BaseException | None) -> None:
             self._network_spinner.set_visible(False)
             if error is not None:
-                show_toast(self._toast_overlay, f"Réseau: {error}")
+                show_toast(self._toast_overlay, i18n.t("net_error", detail=error))
                 return
             wifi, bt = result
             self._wifi_switch_guard = True
@@ -1810,16 +1819,16 @@ class MainWindow(Adw.ApplicationWindow):
     def _set_firewall(self, enabled: bool) -> None:
         confirm_dialog(
             self,
-            f"{'Activer' if enabled else 'Désactiver'} UFW ?",
-            "Cette action utilise pkexec et demande des droits administrateur.",
-            confirm_label="Confirmer",
+            i18n.t("fw_enable_title" if enabled else "fw_disable_title"),
+            i18n.t("fw_confirm_body"),
+            confirm_label=i18n.t("confirm"),
             destructive=not enabled,
             on_confirm=lambda: self._do_set_firewall(enabled),
         )
 
     def _do_set_firewall(self, enabled: bool) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, "Modification du pare-feu…", timeout=3)
+        show_toast(self._toast_overlay, i18n.t("fw_changing"), timeout=3)
 
         def work() -> None:
             firewall.set_enabled(enabled)
@@ -1829,7 +1838,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"UFW {'activé' if enabled else 'désactivé'}")
+            show_toast(self._toast_overlay, i18n.t("fw_enabled" if enabled else "fw_disabled"))
             self._refresh_security()
 
         run_in_thread(work, done)
@@ -1837,9 +1846,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _lock_user(self, username: str, lock: bool) -> None:
         confirm_dialog(
             self,
-            f"{'Verrouiller' if lock else 'Déverrouiller'} {username} ?",
-            "Action privilégiée via pkexec usermod.",
-            confirm_label="Confirmer",
+            i18n.t("user_lock_title" if lock else "user_unlock_title", name=username),
+            i18n.t("user_lock_body"),
+            confirm_label=i18n.t("confirm"),
             destructive=lock,
             on_confirm=lambda: self._do_lock_user(username, lock),
         )
@@ -1857,7 +1866,7 @@ class MainWindow(Adw.ApplicationWindow):
                 return
             show_toast(
                 self._toast_overlay,
-                f"Utilisateur {username} {'verrouillé' if lock else 'déverrouillé'}",
+                i18n.t("user_locked" if lock else "user_unlocked", name=username),
             )
             self._refresh_security()
 
@@ -1874,7 +1883,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Governor: {name}")
+            show_toast(self._toast_overlay, i18n.t("power_governor_set", name=name))
             self._refresh_security()
 
         run_in_thread(work, done)
@@ -1890,7 +1899,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Profil: {name}")
+            show_toast(self._toast_overlay, i18n.t("power_profile_named", name=name))
             self._refresh_security()
 
         run_in_thread(work, done)
@@ -1901,7 +1910,7 @@ class MainWindow(Adw.ApplicationWindow):
         if privileged:
             show_toast(
                 self._toast_overlay,
-                "Lecture UFW (demande de mot de passe admin)…",
+                i18n.t("fw_reading_admin"),
                 timeout=4,
             )
 
@@ -1911,7 +1920,7 @@ class MainWindow(Adw.ApplicationWindow):
         def done(result: Any, error: BaseException | None) -> None:
             self._security_spinner.set_visible(False)
             if error is not None:
-                show_toast(self._toast_overlay, f"Sécurité: {error}")
+                show_toast(self._toast_overlay, i18n.t("security_error", detail=error))
                 return
             fw, user_list, gov = result
             active = i18n.t("fw_active") if fw.get("active") else i18n.t("fw_inactive")
@@ -1928,9 +1937,9 @@ class MainWindow(Adw.ApplicationWindow):
                 self._fw_rules_list.append(Adw.ActionRow(title=str(rule)[:120]))
             if not (fw.get("rules") or []):
                 hint = (
-                    "Cliquez « Charger les règles (admin) » pour afficher le détail UFW"
+                    i18n.t("fw_rules_hint")
                     if fw.get("needs_elevation")
-                    else (msg or "Aucune règle affichée")
+                    else (msg or i18n.t("fw_no_rules"))
                 )
                 self._fw_rules_list.append(Adw.ActionRow(title=hint[:120]))
 
@@ -1942,12 +1951,12 @@ class MainWindow(Adw.ApplicationWindow):
                     f"uid {user.get('uid')} · {user.get('home')} · {user.get('shell')}"
                 )
                 name = str(user.get("name"))
-                lock_btn = Gtk.Button(label="Verrouiller")
+                lock_btn = Gtk.Button(label=i18n.t("user_lock"))
                 lock_btn.add_css_class("destructive-action")
                 lock_btn.set_valign(Gtk.Align.CENTER)
                 lock_btn.set_sensitive(self._busy_ops == 0)
                 lock_btn.connect("clicked", lambda *_a, n=name: self._lock_user(n, True))
-                unlock_btn = Gtk.Button(label="Déverrouiller")
+                unlock_btn = Gtk.Button(label=i18n.t("user_unlock"))
                 unlock_btn.set_valign(Gtk.Align.CENTER)
                 unlock_btn.set_sensitive(self._busy_ops == 0)
                 unlock_btn.connect("clicked", lambda *_a, n=name: self._lock_user(n, False))
@@ -1970,7 +1979,7 @@ class MainWindow(Adw.ApplicationWindow):
                 btn.connect("clicked", lambda *_a, n=str(name): self._apply_governor(n))
                 self._power_buttons.append(btn)
             for name in gov.get("power_profiles") or []:
-                btn = Gtk.Button(label=f"Profil: {name}")
+                btn = Gtk.Button(label=i18n.t("power_profile_named", name=name))
                 btn.add_css_class("suggested-action")
                 btn.set_sensitive(self._busy_ops == 0)
                 btn.connect("clicked", lambda *_a, n=str(name): self._apply_power_profile(n))
@@ -1980,7 +1989,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _export_html_report(self) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, "Génération du rapport…", timeout=2)
+        show_toast(self._toast_overlay, i18n.t("tools_report_running"), timeout=2)
 
         def work() -> Path:
             return report.export_report(report.default_report_path())
@@ -1990,7 +1999,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Rapport: {result}")
+            show_toast(self._toast_overlay, i18n.t("tools_report_done", path=result))
 
         run_in_thread(work, done)
 
@@ -2002,14 +2011,14 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Exemple: {result}")
+            show_toast(self._toast_overlay, i18n.t("tools_plugin_example", path=result))
             self._refresh_tools()
 
         run_in_thread(work, done)
 
     def _run_plugin(self, name: str) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, f"Exécution de {name}…", timeout=2)
+        show_toast(self._toast_overlay, i18n.t("tools_plugin_running", name=name), timeout=2)
 
         def work() -> dict[str, Any]:
             return plugins.run_plugin(name)
@@ -2022,7 +2031,7 @@ class MainWindow(Adw.ApplicationWindow):
             ok = bool((result or {}).get("ok"))
             out = ((result or {}).get("stdout") or "").strip()
             err = ((result or {}).get("stderr") or "").strip()
-            msg = out or err or ("OK" if ok else "Échec")
+            msg = out or err or ("OK" if ok else i18n.t("tools_fail"))
             show_toast(self._toast_overlay, msg[:180], timeout=5)
 
         run_in_thread(work, done)
@@ -2038,14 +2047,14 @@ class MainWindow(Adw.ApplicationWindow):
         def done(result: Any, error: BaseException | None) -> None:
             self._tools_spinner.set_visible(False)
             if error is not None:
-                show_toast(self._toast_overlay, f"Outils: {error}")
+                show_toast(self._toast_overlay, i18n.t("tools_error", detail=error))
                 return
             self._clear_listbox(self._plugins_list)
             for item in result or []:
                 row = ActionListRow(
                     str(item.get("name")),
                     str(item.get("path")),
-                    button_label="Exécuter",
+                    button_label=i18n.t("tools_run"),
                     button_css="suggested-action",
                     on_clicked=lambda n=str(item.get("name")): self._run_plugin(n),
                 )
@@ -2053,7 +2062,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self._plugins_list.append(row)
             if not (result or []):
                 self._plugins_list.append(
-                    Adw.ActionRow(title="Aucun plugin", subtitle=str(plugins.plugins_dir()))
+                    Adw.ActionRow(title=i18n.t("tools_empty"), subtitle=str(plugins.plugins_dir()))
                 )
 
         run_in_thread(work, done)
@@ -2121,7 +2130,7 @@ class MainWindow(Adw.ApplicationWindow):
                 row.set_title(i18n.t("no_snapshot"))
                 row.set_subtitle(
                     list_error
-                    or "Cliquez « Charger les clichés (admin) » ou créez un snapshot."
+                    or i18n.t("backup_empty_hint_admin")
                 )
                 self._snapshot_list.append(row)
                 return
@@ -2132,14 +2141,14 @@ class MainWindow(Adw.ApplicationWindow):
                 row.set_subtitle(
                     f"{snap.get('date', '')} · {snap.get('type', snap.get('tags', ''))} · {snap.get('description', '')}"
                 )
-                restore_btn = Gtk.Button(label="Restaurer")
+                restore_btn = Gtk.Button(label=i18n.t("backup_restore"))
                 restore_btn.add_css_class("destructive-action")
                 restore_btn.set_valign(Gtk.Align.CENTER)
                 restore_btn.set_sensitive(self._busy_ops == 0)
                 restore_btn.connect("clicked", lambda *_a, n=name: self._confirm_restore(n))
                 row.add_suffix(restore_btn)
                 if snap.get("backend") == "snapper" and name not in {"0", ""}:
-                    del_btn = Gtk.Button(label="Supprimer")
+                    del_btn = Gtk.Button(label=i18n.t("backup_delete"))
                     del_btn.set_valign(Gtk.Align.CENTER)
                     del_btn.connect("clicked", lambda *_a, n=name: self._confirm_delete_snap(n))
                     row.add_suffix(del_btn)
@@ -2152,14 +2161,14 @@ class MainWindow(Adw.ApplicationWindow):
             self,
             i18n.t("create_snapshot"),
             i18n.t("snapshots_desc"),
-            confirm_label="Créer",
+            confirm_label=i18n.t("backup_create"),
             destructive=False,
             on_confirm=self._do_create_snapshot,
         )
 
     def _do_create_snapshot(self) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, "Création du cliché en cours…", timeout=5)
+        show_toast(self._toast_overlay, i18n.t("backup_creating"), timeout=5)
 
         def work() -> dict[str, Any]:
             return backup.create_snapshot("Hub Sécurité")
@@ -2169,29 +2178,27 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, "Cliché créé avec succès")
+            show_toast(self._toast_overlay, i18n.t("backup_created"))
             self._refresh_backup(privileged=True)
 
         run_in_thread(work, done)
 
     def _confirm_restore(self, name: str) -> None:
         if not name:
-            show_toast(self._toast_overlay, "Cliché invalide")
+            show_toast(self._toast_overlay, i18n.t("backup_invalid"))
             return
         confirm_dialog(
             self,
-            f"Restaurer le cliché {name} ?",
-            "Cette opération réécrit les fichiers système via pkexec timeshift "
-            "et peut nécessiter un redémarrage. Confirmez uniquement si vous "
-            "êtes prêt à restaurer l'hôte.",
-            confirm_label="Restaurer",
+            i18n.t("backup_restore_title", name=name),
+            i18n.t("backup_restore_body_timeshift"),
+            confirm_label=i18n.t("backup_restore"),
             destructive=True,
             on_confirm=lambda: self._do_restore_snapshot(name),
         )
 
     def _do_restore_snapshot(self, name: str) -> None:
         self._set_busy(True)
-        show_toast(self._toast_overlay, f"Restauration de {name}…", timeout=8)
+        show_toast(self._toast_overlay, i18n.t("backup_restoring", name=name), timeout=8)
 
         def work() -> dict[str, Any]:
             return backup.restore_snapshot(name)
@@ -2203,7 +2210,7 @@ class MainWindow(Adw.ApplicationWindow):
                 return
             show_toast(
                 self._toast_overlay,
-                "Restauration terminée. Redémarrez le système si Timeshift le demande.",
+                i18n.t("backup_restore_done"),
                 timeout=8,
             )
             self._refresh_backup(privileged=True)
@@ -2220,9 +2227,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _confirm_delete_snap(self, name: str) -> None:
         confirm_dialog(
             self,
-            f"Supprimer le cliché {name} ?",
-            "Suppression Snapper via pkexec.",
-            confirm_label="Supprimer",
+            i18n.t("backup_delete_title", name=name),
+            i18n.t("backup_delete_body"),
+            confirm_label=i18n.t("backup_delete"),
             destructive=True,
             on_confirm=lambda: self._do_delete_snap(name),
         )
@@ -2238,7 +2245,7 @@ class MainWindow(Adw.ApplicationWindow):
             if error is not None:
                 show_toast(self._toast_overlay, str(error))
                 return
-            show_toast(self._toast_overlay, f"Cliché {name} supprimé")
+            show_toast(self._toast_overlay, i18n.t("backup_deleted", name=name))
             self._refresh_backup(privileged=True)
 
         run_in_thread(work, done)

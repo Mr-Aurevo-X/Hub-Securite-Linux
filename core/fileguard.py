@@ -11,6 +11,7 @@ from typing import Any
 
 from core import executil, host
 from core.paths import config_dir
+from core.i18n import t
 
 _MAX_BYTES = 32 * 1024 * 1024
 _STATUSES = ("new", "changed", "missing", "mode", "ok")
@@ -243,7 +244,7 @@ def unfreeze(path: Path) -> dict[str, Any]:
     target = _under_home(path)
     frozen = load_frozen()
     if str(target) not in frozen:
-        raise FileGuardError(f"non figé par FileGuard : {target}")
+        raise FileGuardError(t("guard_err_not_frozen", path=target))
     before = frozen[str(target)]
     if host.which("chattr"):
         completed = executil.run_pkexec(["chattr", "-i", str(target)])
