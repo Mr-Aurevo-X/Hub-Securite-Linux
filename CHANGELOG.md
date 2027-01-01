@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.9 — 2027-01-01
+
+- Preferences: removed the **Alerts** switch and its four thresholds (CPU, RAM, temperature, disk). They never did anything in this app; Hub Système has these alerts.
+- Removed 25 modules the app never used, with their texts. The eight pages are unchanged.
+- The Flatpak no longer includes psutil: only the removed modules needed it.
+- Links and the update check now use the `MrAurevo` addresses. The former owner is still accepted.
+
 ## 1.3.8 — 2026-12-27
 
 - The interface and the legal texts are now complete in English.
