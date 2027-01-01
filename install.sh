@@ -62,7 +62,7 @@ detect_pkg_family() {
 flatpak_hint() {
   echo
   echo "Si GTK4 / Libadwaita ne sont pas disponibles sur cette distro, utilisez le Flatpak :"
-  echo "  https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases"
+  echo "  https://github.com/MrAurevo/Hub-Securite-Linux/releases"
   echo "  (runtime Flathub org.gnome.Platform — compatible toutes distros)"
 }
 
@@ -87,7 +87,6 @@ install_deps_apt() {
     python3-gi-cairo \
     gir1.2-gtk-4.0 \
     gir1.2-adw-1 \
-    python3-psutil \
     policykit-1 \
     adwaita-icon-theme
 }
@@ -99,7 +98,6 @@ install_deps_dnf() {
     python3-gobject \
     gtk4 \
     libadwaita \
-    python3-psutil \
     polkit
 }
 
@@ -110,7 +108,6 @@ install_deps_pacman() {
     python-gobject \
     gtk4 \
     libadwaita \
-    python-psutil \
     polkit
 }
 
@@ -121,7 +118,6 @@ install_deps_zypper() {
     python3-gobject \
     typelib-1_0-Gtk-4_0 \
     typelib-1_0-Adw-1 \
-    python3-psutil \
     polkit
 }
 
@@ -132,7 +128,6 @@ install_deps_apk() {
     py3-gobject3 \
     gtk4.0 \
     libadwaita \
-    py3-psutil \
     polkit
 }
 
@@ -153,7 +148,7 @@ install_system_deps() {
     install_deps_apk
   else
     echo "ATTENTION : gestionnaire de paquets non detecte (apt/dnf/pacman/zypper/apk)."
-    echo "Installez manuellement : python3, PyGObject, GTK4, Libadwaita, psutil, polkit."
+    echo "Installez manuellement : python3, PyGObject, GTK4, Libadwaita, polkit."
     flatpak_hint
   fi
 }
@@ -176,13 +171,12 @@ try:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     from gi.repository import Gtk, Adw  # noqa: F401
-    import psutil  # noqa: F401
 except Exception as exc:
     print(exc, file=sys.stderr)
     raise SystemExit(1)
 PY
   then
-    echo "ERREUR : GTK4 / Libadwaita / psutil indisponibles pour python3."
+    echo "ERREUR : GTK4 / Libadwaita indisponibles pour python3."
     echo "Cause fréquente : paquets manquants ou trop anciens sur cette distro."
     echo "Relancez sans --skip-deps, ou installez les paquets listés dans packaging/COMPAT.md."
     flatpak_hint
@@ -309,7 +303,7 @@ main() {
   echo "  ou      : ${LAUNCHER}"
   echo "  ou      : bash ${INSTALL_DIR}/LANCER.sh"
   echo "Desinstaller : bash ${INSTALL_DIR}/uninstall.sh"
-  echo "Flatpak (toutes distros) : https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases"
+  echo "Flatpak (toutes distros) : https://github.com/MrAurevo/Hub-Securite-Linux/releases"
 }
 
 main "$@"

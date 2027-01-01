@@ -1,6 +1,6 @@
 # Flathub (futur)
 
-Le canal utilisateur actuel est [Hub-Securite/releases](https://github.com/Mr-Aurevo-X/Hub-Securite/releases) (tag `vX.Y.Z` + `.flatpak` + `LEGAL.md` + tar.gz source optionnel sur la même release).
+Le canal utilisateur actuel est [Hub-Securite/releases](https://github.com/MrAurevo/Hub-Securite-Linux/releases) (tag `vX.Y.Z` + `.flatpak` + `LEGAL.md` + tar.gz source optionnel sur la même release).
 
 ## Source correspondante
 

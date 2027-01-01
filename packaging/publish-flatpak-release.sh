@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Publie le .flatpak sur Mr-Aurevo-X/Hub-Securite-Linux (tag vX.Y.Z).
+# Publie le .flatpak sur MrAurevo/Hub-Securite-Linux (tag vX.Y.Z).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PUBLIC_REPO="Mr-Aurevo-X/Hub-Securite-Linux"
+PUBLIC_REPO="MrAurevo/Hub-Securite-Linux"
 APP_ID="org.mraurevox.HubSecurite"
 
 FROM_DIR=""

@@ -35,3 +35,18 @@ def test_update_check_is_opt_in(tmp_path, monkeypatch) -> None:
     # An explicit opt-in is kept.
     path.write_text('{"auto_update_on_startup": true}', encoding="utf-8")
     assert app_settings.load_settings()["auto_update_on_startup"] is True
+
+
+def test_settings_of_the_removed_alerts_are_ignored(tmp_path, monkeypatch) -> None:
+    """Preferences saved by 1.3.8 or older still load; the rest is kept."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    path = app_settings.settings_path()
+    path.write_text(
+        '{"language": "en", "language_chosen": true, "auto_update_on_startup": true, '
+        '"alerts_enabled": false, "thresholds": {"cpu_percent": 50}, "alert_history": [{"ts": 1}]}',
+        encoding="utf-8",
+    )
+    loaded = app_settings.load_settings()
+    assert loaded["language"] == "en"
+    assert loaded["auto_update_on_startup"] is True
+    assert not {"alerts_enabled", "thresholds", "alert_history"} & set(loaded)

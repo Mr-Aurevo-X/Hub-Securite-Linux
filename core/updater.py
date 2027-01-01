@@ -19,9 +19,9 @@ from core.i18n import t
 
 log = logging.getLogger("gest.updater")
 
-# Owners of the public repository, before and after its transfer. GitHub answers the old
-# API address with a redirect, so the first one stays the address we query.
-GITHUB_OWNERS = ("Mr-Aurevo-X", "MrAurevo")
+# Owners of the public repository: the current one, which we query, then the former one,
+# still accepted because GitHub redirects its addresses.
+GITHUB_OWNERS = ("MrAurevo", "Mr-Aurevo-X")
 REPO_NAME = "Hub-Securite-Linux"
 GEST_REPO = f"{GITHUB_OWNERS[0]}/{REPO_NAME}"
 FLATPAK_RELEASES_API = f"https://api.github.com/repos/{GEST_REPO}/releases"

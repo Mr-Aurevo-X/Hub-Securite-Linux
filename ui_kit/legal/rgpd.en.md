@@ -15,7 +15,7 @@ You can delete this folder at any time.
 
 ## Network
 
-- **Startup version check** (Preferences, **off by default**, opt-in; no network call at startup otherwise): GET `api.github.com/repos/Mr-Aurevo-X/Hub-Securite-Linux/releases` (read-only). GitHub may see your IP / User-Agent under its own policy.
+- **Startup version check** (Preferences, **off by default**, opt-in; no network call at startup otherwise): GET `api.github.com/repos/MrAurevo/Hub-Securite-Linux/releases` (read-only). GitHub may see your IP / User-Agent under its own policy.
 - **Audit**: `checkupdates` (Arch) may contact the package manager mirrors. `pacman -Qqu` and the other checks stay local (firewall, permissions, secrets, fail2ban, `ss`, AppArmor / SELinux, accounts).
 - **Donations / external links**: only when you click.
 

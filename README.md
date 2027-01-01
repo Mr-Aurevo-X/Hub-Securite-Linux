@@ -69,7 +69,7 @@ Every host and every file is listed in [PRIVACY.md](PRIVACY.md), with how to rem
 
 ## Build from source
 
-Run from the source tree, with GTK 4, libadwaita, PyGObject and psutil from your distribution (the script lists the packages if one is missing):
+Run from the source tree, with GTK 4, libadwaita and PyGObject from your distribution (the script lists the packages if one is missing):
 
 ```bash
 bash LANCER.sh

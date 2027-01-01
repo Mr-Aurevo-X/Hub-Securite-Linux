@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Updates work before and after the repository moves from Mr-Aurevo-X to MrAurevo (no network)."""
+"""The current owner is queried, the former one is still accepted, and a move is followed (no network)."""
 from __future__ import annotations
 
 import email
@@ -15,7 +15,7 @@ from core import updater
 
 REPO = "Hub-Securite-Linux"
 ASSET = f"v99.0.0/{updater.FLATPAK_ASSET}"
-ASKED = f"https://api.github.com/repos/Mr-Aurevo-X/{REPO}/releases/latest"
+ASKED = f"https://api.github.com/repos/MrAurevo/{REPO}/releases/latest"
 MOVED = "https://api.github.com/repositories/123456/releases/latest"
 
 
@@ -87,7 +87,7 @@ def test_everything_else_is_refused(url: str) -> None:
             updater._require_allowed_url(url, kind=kind)
 
 
-def test_queried_address_is_unchanged() -> None:
+def test_queried_address_is_the_current_owner() -> None:
     assert updater.FLATPAK_RELEASES_LATEST_API == ASKED
 
 

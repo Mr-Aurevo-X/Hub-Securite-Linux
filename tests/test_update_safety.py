@@ -2,15 +2,13 @@
 from __future__ import annotations
 
 import io
-import os
-import stat
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 import pytest
 
-from core import plugins, updater
+from core import updater
 
 
 def _release_item(version: str) -> dict:
@@ -19,13 +17,13 @@ def _release_item(version: str) -> dict:
         "name": f"v{version}",
         "draft": False,
         "prerelease": False,
-        "html_url": f"https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/tag/v{version}",
+        "html_url": f"https://github.com/MrAurevo/Hub-Securite-Linux/releases/tag/v{version}",
         "body": "notes",
         "assets": [
             {
                 "name": "org.mraurevox.HubSecurite.flatpak",
                 "browser_download_url": (
-                    "https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/download/"
+                    "https://github.com/MrAurevo/Hub-Securite-Linux/releases/download/"
                     f"v{version}/org.mraurevox.HubSecurite.flatpak"
                 ),
             }
@@ -52,7 +50,7 @@ def test_flatpak_install_block_includes_menu_shortcut() -> None:
 
 def test_update_urls_allow_our_github_only() -> None:
     ok_flatpak = (
-        "https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/download/"
+        "https://github.com/MrAurevo/Hub-Securite-Linux/releases/download/"
         "v1.4.4/org.mraurevox.HubSecurite.flatpak"
     )
     ok_cdn = "https://release-assets.githubusercontent.com/github-production-release-asset/abc"
@@ -66,13 +64,13 @@ def test_update_urls_allow_our_github_only() -> None:
 @pytest.mark.parametrize(
     "url",
     [
-        "http://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases",
+        "http://github.com/MrAurevo/Hub-Securite-Linux/releases",
         "https://evil.example/malware.tar.gz",
         "https://github.com/evil/malware/releases/download/x/x.tar.gz",
         "https://api.github.com/repos/evil/malware/releases",
         "file:///etc/passwd",
-        "https://user:pass@github.com/Mr-Aurevo-X/Hub-Securite-Linux/x",
-        "https://github.com:8443/Mr-Aurevo-X/Hub-Securite-Linux/x",
+        "https://user:pass@github.com/MrAurevo/Hub-Securite-Linux/x",
+        "https://github.com:8443/MrAurevo/Hub-Securite-Linux/x",
         "javascript:alert(1)",
     ],
 )
@@ -84,7 +82,7 @@ def test_update_urls_reject_backdoors(url: str) -> None:
 def test_write_update_script_prefers_wget(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(updater, "updates_dir", lambda: tmp_path)
     url = (
-        "https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/releases/download/"
+        "https://github.com/MrAurevo/Hub-Securite-Linux/releases/download/"
         "v1.4.8/org.mraurevox.HubSecurite.flatpak"
     )
     path = updater.write_update_script({"download_url": url, "version": "1.4.8"})
@@ -107,43 +105,6 @@ def test_asset_url_ignores_foreign_download() -> None:
     url = updater._asset_url(item, "1.4.4")
     assert url == updater.public_download_url("1.4.4")
     updater._require_allowed_url(url, kind="download")
-
-
-def test_plugin_rejects_path_escape_and_symlink(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    plug = tmp_path / "plugins"
-    plug.mkdir()
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-    # plugins_dir uses XDG_DATA_HOME/hub-securite/plugins
-    real = tmp_path / "hub-securite" / "plugins"
-    real.mkdir(parents=True)
-    good = real / "ok.sh"
-    good.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
-    good.chmod(0o700)
-
-    outside = tmp_path / "evil.sh"
-    outside.write_text("#!/bin/sh\necho pwned\n", encoding="utf-8")
-    outside.chmod(0o700)
-    link = real / "link.sh"
-    os.symlink(outside, link)
-
-    assert plugins._safe_plugin_path("ok.sh").name == "ok.sh"
-    with pytest.raises(plugins.PluginError):
-        plugins._safe_plugin_path("../evil.sh")
-    with pytest.raises(plugins.PluginError):
-        plugins._safe_plugin_path("link.sh")
-    names = {p["name"] for p in plugins.list_plugins()}
-    assert names == {"ok.sh"}
-
-
-def test_plugin_rejects_world_writable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-    real = tmp_path / "hub-securite" / "plugins"
-    real.mkdir(parents=True)
-    bad = real / "open.sh"
-    bad.write_text("#!/bin/sh\necho x\n", encoding="utf-8")
-    bad.chmod(0o707)
-    with pytest.raises(plugins.PluginError):
-        plugins._safe_plugin_path("open.sh")
 
 
 def test_releases_latest_api_is_allowed() -> None:

@@ -39,4 +39,4 @@ gio set "$OUT" metadata::trusted true 2>/dev/null || true
 
 echo "Raccourci créé : $OUT"
 echo "Double-clique CE fichier sur le Bureau (pas le .sh du partage)."
-echo "Au premier lancement, un terminal vérifie GTK4 / Libadwaita / psutil."
+echo "Au premier lancement, un terminal vérifie GTK4 / Libadwaita."

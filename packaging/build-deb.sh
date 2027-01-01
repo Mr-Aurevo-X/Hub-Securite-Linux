@@ -83,7 +83,7 @@ DESK
 {
   echo "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/"
   echo "Upstream-Name: Hub Sécurité"
-  echo "Source: https://github.com/Mr-Aurevo-X/Hub-Securite"
+  echo "Source: https://github.com/MrAurevo/Hub-Securite-Linux"
   echo
   echo "Files: *"
   echo "Copyright: 2026 Mr-Aurevo-X"
@@ -112,9 +112,9 @@ Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_SIZE}
 Maintainer: Mr-Aurevo-X <noreply@users.noreply.github.com>
-Depends: python3, python3-gi, python3-gi-cairo, gir1.2-gtk-4.0, gir1.2-adw-1, python3-psutil, policykit-1
+Depends: python3, python3-gi, python3-gi-cairo, gir1.2-gtk-4.0, gir1.2-adw-1, policykit-1
 Recommends: timeshift, snapper, flatpak, adwaita-icon-theme
-Homepage: https://github.com/Mr-Aurevo-X/Hub-Securite
+Homepage: https://github.com/MrAurevo/Hub-Securite-Linux
 Description: Utilitaire de gestion systeme Linux (GTK4 / Libadwaita)
  Hub Sécurité offre monitoring, processus, services systemd, nettoyeur,
  paquets, journaux, reseau, securite, alertes et plus.

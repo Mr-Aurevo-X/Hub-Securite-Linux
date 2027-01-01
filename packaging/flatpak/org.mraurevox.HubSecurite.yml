@@ -17,14 +17,6 @@ finish-args:
   # This permission is a sandbox escape by design: the app audits the host.
   - --talk-name=org.freedesktop.Flatpak
 modules:
-  - name: python3-psutil
-    buildsystem: simple
-    build-commands:
-      - python3 -m pip install --no-index --no-build-isolation --no-deps --prefix=${FLATPAK_DEST} psutil-7.2.2.tar.gz
-    sources:
-      - type: file
-        url: https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz
-        sha256: 0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372
   - name: hub-securite
     buildsystem: simple
     build-commands:

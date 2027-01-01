@@ -1,7 +1,7 @@
 # Privacy — Hub Sécurité
 
 This page describes exactly what Hub Sécurité for Linux (repository
-`Mr-Aurevo-X/Hub-Securite-Linux`, Flatpak `org.mraurevox.HubSecurite`) sends over the network,
+`MrAurevo/Hub-Securite-Linux`, Flatpak `org.mraurevox.HubSecurite`) sends over the network,
 what it stores on your computer, and how to remove it.
 
 ## Summary
@@ -21,7 +21,7 @@ None by default.
 
 | When | Host | What is sent | How to turn it on or off |
 |------|------|--------------|--------------------------|
-| At startup, **only if you turned it on** | `api.github.com` | A request for the latest releases of `Mr-Aurevo-X/Hub-Securite-Linux` (HTTPS only), with a User-Agent that names the app and its version. Nothing is downloaded or installed: if a newer version exists, a dialog shows the commands to install it yourself. | Preferences → "Check on startup" (unticked by default), or `"auto_update_on_startup"` in `settings.json` (below). |
+| At startup, **only if you turned it on** | `api.github.com` | A request for the latest releases of `MrAurevo/Hub-Securite-Linux` (HTTPS only), with a User-Agent that names the app and its version. Nothing is downloaded or installed: if a newer version exists, a dialog shows the commands to install it yourself. | Preferences → "Check on startup" (unticked by default), or `"auto_update_on_startup"` in `settings.json` (below). |
 
 ### Made only when you start them
 
@@ -72,5 +72,5 @@ System changes made only when you confirm them are listed in [TERMS.md](TERMS.md
 
 ## Contact
 
-Questions: open an issue on <https://github.com/Mr-Aurevo-X/Hub-Securite-Linux/issues>.
+Questions: open an issue on <https://github.com/MrAurevo/Hub-Securite-Linux/issues>.
 Security problems: see [SECURITY.md](SECURITY.md).

@@ -13,7 +13,7 @@ option) any later version (`GPL-3.0-or-later`, file `LICENSE`). You may use it f
 study and change it, and share it, changed or not, under the conditions of that license.
 Nothing in these terms limits those rights.
 
-Source code: <https://github.com/Mr-Aurevo-X/Hub-Securite-Linux>.
+Source code: <https://github.com/MrAurevo/Hub-Securite-Linux>.
 Official builds: the Flatpak bundles in the GitHub Releases of that repository.
 
 The names "Mr-Aurevo-X", "Hub Sécurité" and "PC Command" and the app icons are covered by
